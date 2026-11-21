@@ -5,7 +5,7 @@
 // 3. TikTok (optional, off by default).
 // Then: Claude throws out non-products, the top reels get their comments read and a full breakdown.
 
-const { runActor, resetCreditFlag, isOutOfCredit } = require('./apify');
+const { runActor, resetCreditFlag, isOutOfCredit, kvGet, kvSet } = require('./apify');
 const { getSettings } = require('./settings');
 const T = require('./textcheck');
 const AI = require('./ai');
@@ -182,6 +182,26 @@ async function scan() {
   for (const c of igComments) add(shortcode(c.postUrl || c.inputUrl || c.url), c.text);
   for (const c of ttComments) add(c.videoWebUrl || c.submittedVideoUrl || c.inputUrl, c.text);
 
+  // ---- growth: compare with the numbers saved from earlier scans ----
+  let history = {};
+  try { history = (await kvGet('history')) || {}; } catch (e) { log.push('Growth history: ' + e.message); }
+  if (!Object.keys(history).length) {   // first time: seed from the last saved scan so growth works right away
+    try {
+      const last = await kvGet('latest');
+      const t = last?.scannedAt ? new Date(last.scannedAt).getTime() : 0;
+      for (const r of last?.records || []) history[r.id] = [{ t, views: r.views, likes: r.likes, comments: r.comments }];
+    } catch {}
+  }
+  const growthOf = v => {
+    const past = (history[v.id] || []).filter(h => now - h.t > 3 * 36e5);   // at least 3h old
+    if (!past.length) return null;
+    const p = past[past.length - 1];
+    const days = (now - p.t) / DAY;
+    return { prevViews: p.views, prevLikes: p.likes, prevComments: p.comments, prevAt: new Date(p.t).toISOString(),
+      viewsPerDay: Math.max(0, (v.views - p.views) / days), likesPerDay: Math.max(0, (v.likes - p.likes) / days),
+      likesDropped: p.likes > 0 && v.likes < p.likes * 0.8 };
+  };
+
   const records = videos.map(v => {
     const texts = com.get(v.platform === 'instagram' ? shortcode(v.url) : v.url) || [];
     const bait = T.captionBait(v.caption);
@@ -197,9 +217,19 @@ async function scan() {
       niche, audience, seasonal: T.seasonal(v.caption),
       saturation: { copycatPages: v.copycats, usAds: v.usAds },
       deep: deepSet.has(v.id), price: null, productFit: null, wowFactor: null, ai: null,
+      usStore: T.usStoreSignal(v.handle, v.caption), growth: growthOf(v),
       _texts: texts
     };
   });
+
+  // save this scan's numbers for next time (keep last 6 snapshots per reel, drop reels older than 14 days)
+  for (const v of all) {
+    const h = history[v.id] || [];
+    h.push({ t: now, views: v.views, likes: v.likes, comments: v.comments });
+    history[v.id] = h.slice(-6);
+  }
+  for (const id of Object.keys(history)) if (now - history[id][history[id].length - 1].t > 14 * DAY) delete history[id];
+  kvSet('history', history).catch(e => console.error('[scan] history save failed', e.message));
 
   if (AI.enabled()) {
     let fails = 0;
@@ -216,7 +246,7 @@ async function scan() {
         r.wowFactor = f(a.wow_factor); r.productFit = f(a.product_fit);
         if (a.sell_price > 0 && a.cost_high > 0) r.price = { costLow: a.cost_low || a.cost_high, costHigh: a.cost_high, sell: a.sell_price };
         r.comments_breakdown = {
-          buyIntent: f(a.buy_intent), hype: f(a.hype), redFlag: f(a.red_flag) ?? 0, bait: f(a.bait) ?? 0,
+          buyIntent: f(a.buy_intent), linkRequests: f(a.link_requests), hype: f(a.hype), redFlag: f(a.red_flag) ?? 0, bait: f(a.bait) ?? 0,
           usShare: read ? f(a.us_share) : null,
           quotes: (a.best_quotes || []).filter(Boolean).slice(0, 3),
           sampleSize: r._texts.length, estimated: !read, ai: true

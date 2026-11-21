@@ -5,24 +5,30 @@
 
 const MODEL = process.env.CLAUDE_MODEL || 'claude-haiku-5-5';
 
-async function ask(prompt, maxTokens = 1500, retry = true) {
+async function ask(prompt, maxTokens = 1500, retry = true, imageUrl = null) {
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) throw new Error('ANTHROPIC_API_KEY is not set');
   const res = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-    body: JSON.stringify({ model: MODEL, max_tokens: maxTokens, messages: [{ role: 'user', content: prompt }] }),
+    body: JSON.stringify({ model: MODEL, max_tokens: maxTokens, messages: [{ role: 'user', content: imageUrl
+      ? [{ type: 'image', source: { type: 'url', url: imageUrl } }, { type: 'text', text: prompt }]
+      : prompt }] }),
     signal: AbortSignal.timeout(90000)
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(`Claude API ${res.status}: ${data.error?.message || 'error'}`);
+  if (!res.ok) {
+    // If Instagram's thumbnail link expired or can't be fetched, try again without the picture
+    if (imageUrl && res.status === 400) return ask(prompt, maxTokens, retry, null);
+    throw new Error(`Claude API ${res.status}: ${data.error?.message || 'error'}`);
+  }
   const text = (data.content || []).map(c => c.text || '').join('');
   const m = text.match(/[\[{][\s\S]*[\]}]/);
   try {
     if (!m) throw new Error('no JSON');
     return JSON.parse(m[0]);
   } catch (e) {
-    if (retry) return ask(prompt + '\n\nIMPORTANT: keep every text field short and reply with complete, valid JSON only.', maxTokens + 2000, false);
+    if (retry) return ask(prompt + '\n\nIMPORTANT: keep every text field short and reply with complete, valid JSON only.', maxTokens + 2000, false, imageUrl);
     throw new Error(`Claude reply wasn't valid JSON (${data.stop_reason || e.message})`);
   }
 }
@@ -51,13 +57,14 @@ async function analyzeVideo(v, comments) {
   const coms = comments.slice(0, 40).map(c => '- ' + String(c).replace(/\s+/g, ' ').slice(0, 160)).join('\n') || '(no comments available)';
   return ask(`You are a product researcher for a US-only TikTok/Instagram dropshipping brand. Analyze this viral video.
 
-Platform: ${v.platform}
+${v.thumb ? 'The attached picture is the video thumbnail: use it to identify exactly what the product is.\n' : ''}Platform: ${v.platform}
+Page: @${v.handle}
 Stats: ${v.views} views, ${v.likes} likes, ${v.comments} comments, ${v.shares} shares
 Caption: ${String(v.caption || '').slice(0, 600)}
 Sample comments:
 ${coms}
 
-Rules for comments: "buy intent" = the person wants to buy/own it or asks where/how much (e.g. "link?", "need this for my mom", "how much"). "red flag" = says it's a scam, cheap, broke, fake, AI. "bait" = only typed a keyword because the caption said "comment X for the link", giveaway entries, tagging friends with no opinion. "us_share" = share of commenters who look like they're in the USA (English, US slang/places/prices; Spanish, Hindi, Portuguese, other countries count as non-US).
+Rules for comments: "buy intent" = the person wants to buy/own it or asks where/how much (e.g. "link?", "need this for my mom", "how much"). "red flag" = says it's a scam, cheap, broke, fake, AI. "link_requests" = comments that just type the caption's keyword ("KITTY", "LINK") to get the buy link sent to them - these ARE people who want it, count them inside buy_intent too. "bait" = giveaway entries, "follow me", tagging friends with no opinion. "us_share" = share of commenters who look like they're in the USA (English, US slang/places/prices; Spanish, Hindi, Portuguese, other countries count as non-US).
 
 Judge the product like a winning-product researcher. What converts best for organic short-form dropshipping:
 - A "wow" factor that stops the scroll and can be demoed in 3 seconds (visible transformation / before-after)
@@ -84,7 +91,7 @@ Reply with ONLY this JSON:
  "wow_factor": 0.0,
  "product_fit": 0.0,
  "risks": "one short line: IP/licensing, safety, shipping, saturation or other risks (or 'none')",
- "buy_intent": 0.0, "hype": 0.0, "red_flag": 0.0, "bait": 0.0, "us_share": 0.0,
+ "buy_intent": 0.0, "link_requests": 0.0, "hype": 0.0, "red_flag": 0.0, "bait": 0.0, "us_share": 0.0,
  "best_quotes": ["up to 3 short real comments showing buy intent"],
  "cost_low": 0, "cost_high": 0, "sell_price": 0,
  "verdict": "one sentence: is this a banger for a US store and why",
@@ -94,7 +101,7 @@ Reply with ONLY this JSON:
  "seedance_prompt": "one ready Seedance 2.0 prompt for the first 4-6s clip",
  "image_prompt": "one GPT Image / Nano Banana prompt for a product box or hero still"
 }
-Numbers 0.0-1.0 for shares/wow/product_fit. Prices in USD (supplier cost range, realistic US sell price). Give exactly 3 variants (theme swap, audience swap, holiday/season swap). Keep prompts under 90 words each. JSON only, no markdown.`, 4000);
+Numbers 0.0-1.0 for shares/wow/product_fit. Prices in USD (supplier cost range, realistic US sell price). Give exactly 3 variants (theme swap, audience swap, holiday/season swap). Keep prompts under 90 words each. JSON only, no markdown.`, 4000, true, v.thumb || null);
 }
 
 module.exports = { enabled, screenProducts, analyzeVideo, MODEL };

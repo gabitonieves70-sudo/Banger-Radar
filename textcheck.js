@@ -18,11 +18,15 @@ function captionBait(caption) {
 function classifyComments(comments, baitWord = null) {
   const list = (comments || []).map(c => String(c || '').trim()).filter(Boolean);
   if (!list.length) return null;
-  let buy = 0, red = 0, bait = 0, hype = 0, us = 0;
+  let buy = 0, red = 0, bait = 0, hype = 0, us = 0, linkReq = 0;
   const buyQuotes = [];
+  const norm = x => String(x).replace(/[^\p{L}\p{N}]/gu, '').toLowerCase();
   for (const c of list) {
-    const isBait = BAIT.test(c) || (baitWord && c.replace(/[^\p{L}\p{N}]/gu, '').toLowerCase() === baitWord.replace(/[^\p{L}\p{N}]/gu, '').toLowerCase()), isRed = RED.test(c), isBuy = !isBait && BUY.test(c);
-    if (isBait) bait++;
+    // Someone typing the caption's keyword ("KITTY", "LINK") is asking for the buy link = real demand
+    const isLinkReq = baitWord && norm(c) === norm(baitWord);
+    const isBait = !isLinkReq && BAIT.test(c), isRed = RED.test(c), isBuy = !isBait && !isLinkReq && BUY.test(c);
+    if (isLinkReq) linkReq++;
+    else if (isBait) bait++;
     else if (isRed) red++;
     else if (isBuy) { buy++; if (buyQuotes.length < 3 && c.length < 70) buyQuotes.push(c); }
     else if (/[!😍🔥😂❤️💀🙌]|need|love|cute|omg|want|obsessed|genius/i.test(c)) hype++;
@@ -33,9 +37,17 @@ function classifyComments(comments, baitWord = null) {
   const n = list.length;
   const quotes = buyQuotes.length ? buyQuotes : list.filter(c => c.length < 60).slice(0, 3);
   return {
-    buyIntent: buy / n, hype: hype / n, redFlag: red / n, bait: bait / n,
+    buyIntent: Math.min(1, (buy + linkReq * 0.6) / n), linkRequests: linkReq / n, hype: hype / n, redFlag: red / n, bait: bait / n,
     usShare: Math.min(1, us / n), quotes, sampleSize: n, estimated: true
   };
+}
+
+// US store signals: handle like "bubblebow.usa" / "erabeams.us" / "nuvellaus", or #usa / "USA" in the caption
+function usStoreSignal(handle, caption) {
+  const h = String(handle || '').toLowerCase();
+  if (/(^|[._])usa?$|usa$|(?<![a-z])us$/.test(h) || /[a-z]{3,}us$/.test(h) && /(shop|store|co|glow|paw|pet|wear|home|ella)us$/.test(h)) return 'handle';
+  if (/#usa\b|\bmade in usa\b|\bships? (from|in) (the )?us(a)?\b|🇺🇸/i.test(String(caption || ''))) return 'caption';
+  return null;
 }
 
 function captionLooksUS(text) {
@@ -90,4 +102,4 @@ function keywords(text) {
   return new Set(String(text || '').toLowerCase().replace(/[#@]/g, ' ').match(/[a-z]{4,}/g)?.filter(w => !STOP.has(w)) || []);
 }
 
-module.exports = { captionBait, classifyComments, captionLooksUS, detectNiche, seasonal, productName, keywords };
+module.exports = { usStoreSignal, captionBait, classifyComments, captionLooksUS, detectNiche, seasonal, productName, keywords };

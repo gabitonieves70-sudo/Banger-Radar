@@ -203,9 +203,9 @@ function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('o
 
 const VIEWS = {
   banger: ['🔥 Bangers', v => v.tier === 'banger'],
-  test:   ['🧪 Worth testing', v => v.tier === 'test'],
-  close:  ['👀 Close calls', v => v.tier === 'close'],
-  ads:    ['📢 Ads running', null],
+  rising: ['🚀 Rising', v => v.rising && v.tier !== 'out'],
+  maybe:  ['🧪 Maybe', v => v.tier === 'test' || v.tier === 'close'],
+  ads:    ['📢 Ads', null],
   saved:  ['⭐ Saved', v => !!saved[v.id]],
   all:    ['📋 Everything', () => true]
 };
@@ -219,7 +219,7 @@ async function load() {
   store.set('br_saved', saved);
   if (!view) {
     const c = k => D.videos.filter(VIEWS[k][1]).length;
-    view = c('banger') ? 'banger' : c('test') ? 'test' : c('close') ? 'close' : D.ads.length ? 'ads' : 'all';
+    view = c('banger') ? 'banger' : c('rising') ? 'rising' : c('maybe') ? 'maybe' : 'all';
   }
   const niches = [...new Set(D.videos.map(v => v.niche?.[0]).filter(Boolean))].sort();
   const cur = $('#fNiche').value;
@@ -261,7 +261,7 @@ const nextIn = iso => { const h = (new Date(iso) - Date.now()) / 36e5; return h 
 
 // ---------- render ----------
 function render() {
-  $('#tabs').innerHTML = Object.entries(VIEWS).map(([k, [label, f]]) => {
+  $('#tabs').innerHTML = Object.entries(VIEWS).filter(([k]) => k !== 'ads' || D.settings?.sources?.facebookAds || D.ads.length).map(([k, [label, f]]) => {
     const n = k === 'ads' ? D.ads.length : D.videos.filter(f).length;
     return `<button class="tab ${view===k?'on':''}" data-v="${k}">${label}<i>${n}</i></button>`;
   }).join('');
@@ -278,9 +278,9 @@ function render() {
 
   const S = D.settings || {};
   $('#hint').innerHTML = {
-    banger: `Passed every rule <b>and</b> scored 75%+. Rules: posted ≤ ${S.maxAgeDays}d, ${fmt(S.minViews)}+ views, ${S.minComments}+ comments, ${S.minLikeRatePct}%+ like rate, real product, ${S.minUsPct}%+ US, not saturated.`,
-    test: 'Passed every rule but scored under 75%. Still worth a look.',
-    close: 'Failed exactly one rule. The red line on each card says which.',
+    banger: `Passed every rule <b>and</b> scored ${S.bangerScore}%+. Rules: posted ≤ ${S.maxAgeDays}d, ${fmt(S.minViews)}+ views, ${S.minComments}+ comments, ${S.minLikeRatePct}%+ like rate, real product, US audience or US store, real-looking numbers, not saturated.`,
+    rising: 'Climbing fast right now: 5K+ new views per hour since the last scan, or a brand-new reel taking off. Catch these before they peak.',
+    maybe: 'Almost there: passed every rule but scored lower, or missed just one rule (the red line says which).',
     saved: 'Products you starred (saved on this device).',
     all: 'Every product reel from the latest scan, best first.'
   }[view] + ` Showing <b>${list.length}</b>.`;
@@ -290,9 +290,9 @@ function render() {
 
 function emptyState() {
   const m = {
-    banger: ['No bangers in this scan yet', D.videos.some(v => v.tier==='test'||v.tier==='close') ? 'Check <b>🧪 Worth testing</b> and <b>👀 Close calls</b>.' : 'Run a scan or loosen the rules in ⚙️ Settings.'],
-    test: ['Nothing here right now', 'Check the other tabs or run a new scan.'],
-    close: ['No close calls', 'Nothing missed by just one rule this time.'],
+    banger: ['No bangers in this scan yet', D.videos.some(v => v.rising) ? 'Check <b>🚀 Rising</b> and <b>🧪 Maybe</b>.' : 'Check <b>🧪 Maybe</b>, run a scan, or adjust the rules in ⚙️ Settings.'],
+    rising: ['Nothing rising yet', 'Growth shows up after two scans of the same reel. Check back after the next scan.'],
+    maybe: ['Nothing here right now', 'Check the other tabs or run a new scan.'],
     saved: ['No saved products yet', 'Tap ☆ on any product to save it here.'],
     all: ['No products yet', 'Tap <b>Scan now</b> to search Instagram.']
   }[view];
@@ -327,12 +327,14 @@ function card(v) {
         <div class="num"><b>${fmt(v.comments)}</b><span>${pct(s.commentRate,2)} com.</span></div>
         <div class="num"><b>${fmt(s.viewsPerHour)}</b><span>views/hr</span></div>
       </div>
+      ${v.growth ? `<div class="sub" style="color:${s.growthPerHour >= 5000 ? 'var(--good)' : 'var(--dim)'}">📈 <b>+${fmt(v.growth.viewsPerDay)}</b> views/day since ${sinceIso(v.growth.prevAt)}${v.rising ? ' · 🚀 rising' : ''}</div>` : v.rising ? `<div class="sub" style="color:var(--good)">🚀 Brand new and taking off</div>` : ''}
       <div class="sub">🛒 Buy intent <b style="color:var(--text)">${intent == null ? 'not read' : pct(intent,0)}</b>${cb.sampleSize ? ` <span style="color:var(--faint)">· ${cb.sampleSize} comments read</span>` : ''}</div>
       ${intent == null ? '' : `<div class="bar"><i style="width:${intent*100}%;background:var(--good)"></i><i style="width:${(cb.hype||0)*100}%;background:var(--blue)"></i><i style="width:${(cb.redFlag||0)*100}%;background:var(--bad)"></i><i style="width:${(cb.bait||0)*100}%;background:#8a63ff"></i></div>`}
       <div class="chips">
         <span class="chip">${emoji} ${esc((v.niche||[]).join(' › ') || 'General')}</span>${usChip}${satChip}
         ${v.price ? `<span class="chip g">💰 ${pct(s.margin,0)} margin</span>` : ''}
-        ${v.captionBait ? `<span class="chip y">“Comment ${esc(v.captionBait)}” bait</span>` : ''}
+        ${v.usStore ? `<span class="chip b">🇺🇸 US store</span>` : ''}
+        ${cb.linkRequests ? `<span class="chip g">🙋 ${pct(cb.linkRequests,0)} asked for the link</span>` : v.captionBait ? `<span class="chip">💬 “Comment ${esc(v.captionBait)}” for link</span>` : ''}
       </div>
       <div class="cacts">
         <a class="btn sm" href="${esc(v.url)}" target="_blank" rel="noopener">▶ Watch</a>
@@ -396,12 +398,13 @@ function openDetails(id) {
         <span>Likes</span><span>${(v.likes||0).toLocaleString()} (${pct(s.likeRate)})</span>
         <span>Comments</span><span>${(v.comments||0).toLocaleString()} (${pct(s.commentRate,2)} of views · ${pct(s.commentsPerLike,0)} of likes)</span>
         ${v.shares ? `<span>Shares</span><span>${v.shares.toLocaleString()}</span>` : ''}
+        ${v.growth ? `<span>Growth</span><span>+${fmt(v.growth.viewsPerDay)} views/day · +${fmt(v.growth.likesPerDay)} likes/day (since ${sinceIso(v.growth.prevAt)}: ${fmt(v.growth.prevViews)} → ${fmt(v.views)} views)</span>` : ''}
         ${v.query ? `<span>Found via</span><span>“${esc(v.query)}”</span>` : ''}
       </div></div>
       <div class="sec"><h4>What the comments say</h4>
         ${cb.buyIntent == null ? '<div class="sub">Comments weren’t read for this reel.</div>' : `
         <div class="kv"><span>🛒 Want to buy</span><span>${pct(cb.buyIntent,0)}</span><span>❤️ Hype</span><span>${pct(cb.hype,0)}</span>
-        <span>⚠️ Red flags</span><span>${pct(cb.redFlag,0)}</span><span>🎣 Bait</span><span>${pct(cb.bait,0)}</span>
+        <span>🙋 Asked for link</span><span>${pct(cb.linkRequests,0)}</span><span>⚠️ Red flags</span><span>${pct(cb.redFlag,0)}</span><span>🎣 Spam/bait</span><span>${pct(cb.bait,0)}</span>
         <span>🇺🇸 US</span><span>${cb.usShare == null ? '—' : pct(cb.usShare,0)}</span><span>Read</span><span>${cb.sampleSize} comments</span></div>
         ${(cb.quotes||[]).length ? `<div style="display:grid;gap:6px;margin-top:10px">${cb.quotes.map(x => `<div class="q">“${esc(x)}”</div>`).join('')}</div>` : ''}`}
       </div>
@@ -444,6 +447,7 @@ async function openSettings() {
     <div><b>Rules a reel must pass</b><div class="fgrid" style="margin-top:8px">
       ${f('sAge','Posted within (days)',S.maxAgeDays)}${f('sViews','Min views',S.minViews,1000)}${f('sCom','Min comments',S.minComments,10)}
       ${f('sLike','Min like rate %',S.minLikeRatePct,0.1)}${f('sUs','Min US audience %',S.minUsPct,5)}${f('sSat','Max competitors',S.maxCopycats)}
+      ${f('sBang','Banger % needed',S.bangerScore,5)}
     </div></div>
     <div><b>Instagram search keywords</b> <span class="cost">one per line: hook phrases, “___ this is for you”, niches</span>
       <textarea id="sKw" rows="9" style="margin-top:8px">${esc(S.keywords.join('\n'))}</textarea></div>
@@ -470,7 +474,7 @@ async function openSettings() {
   $('#sSave').onclick = () => save({
     sources: { instagram: $('#sIg').checked, facebookAds: $('#sFb').checked, tiktok: $('#sTt').checked }, apifyFreePlan: $('#sFree').checked,
     maxAgeDays: +$('#sAge').value, minViews: +$('#sViews').value, minComments: +$('#sCom').value, minLikeRatePct: +$('#sLike').value,
-    minUsPct: +$('#sUs').value, maxCopycats: +$('#sSat').value,
+    minUsPct: +$('#sUs').value, maxCopycats: +$('#sSat').value, bangerScore: +$('#sBang').value,
     keywords: $('#sKw').value.split('\n'), adKeywords: $('#sAdKw').value.split('\n'),
     perKeyword: +$('#sPer').value, deepChecks: +$('#sDeep').value, adsPerKeyword: +$('#sAds').value,
     tiktokKeywords: +$('#sTtK').value, tiktokPerKeyword: +$('#sTtP').value, scanEveryHours: +$('#sEvery').value

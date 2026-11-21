@@ -26,6 +26,7 @@ const DEFAULTS = {
   minLikeRatePct: 1,    // likes as % of views
   minUsPct: 60,         // % of comments that look American
   maxCopycats: 10,
+  bangerScore: 70,      // Banger % needed (plus passing every rule) to count as a banger
 
   perKeyword: 20,       // Instagram reels per keyword (only matching reels are charged)
   deepChecks: 12,       // top reels that get comments read + full Claude breakdown
@@ -54,6 +55,7 @@ function clean(input) {
   s.minLikeRatePct = n(s.minLikeRatePct, 0, 50, 1);
   s.minUsPct = n(s.minUsPct, 0, 100, 60);
   s.maxCopycats = n(s.maxCopycats, 0, 100, 10);
+  s.bangerScore = n(s.bangerScore, 30, 100, 70);
   s.perKeyword = n(s.perKeyword, 1, 100, 20);
   s.deepChecks = n(s.deepChecks, 0, 50, 15);
   s.adsPerKeyword = n(s.adsPerKeyword, 1, 50, 10);

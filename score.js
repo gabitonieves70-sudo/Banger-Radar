@@ -12,8 +12,12 @@ const WEIGHTS = {
 };
 
 const clamp = (n, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, n));
+const fmtK = n => n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'K' : String(n);
+
+const { usStoreSignal } = require('./textcheck');
 
 function analyze(v, S, now = Date.now()) {
+  if (v.usStore === undefined) v = { ...v, usStore: usStoreSignal(v.handle, v.caption) };   // older saved scans
   const hours = Math.max(0.5, (now - new Date(v.postedAt).getTime()) / 36e5);
   const cb = v.comments_breakdown || {};
   const likeRate = v.likes / Math.max(1, v.views);
@@ -31,18 +35,26 @@ function analyze(v, S, now = Date.now()) {
     { key: 'comments', label: `${S.minComments}+ comments`, ok: v.comments >= S.minComments, value: v.comments.toLocaleString() },
     { key: 'likes', label: `Like rate ${S.minLikeRatePct}%+`, ok: likeRate * 100 >= S.minLikeRatePct, value: (likeRate * 100).toFixed(1) + '%' },
     { key: 'product', label: 'Real physical product', ok: !v.notProduct, value: v.notProduct ? 'No (Claude)' : 'Yes' },
-    { key: 'us', label: `${S.minUsPct}%+ US audience`, ok: cb.usShare == null ? null : cb.usShare * 100 >= S.minUsPct, value: cb.usShare == null ? 'not checked' : Math.round(cb.usShare * 100) + '%' },
+    // US: a US store page (.usa / .us handle, #usa) passes unless its comments are almost all foreign
+    { key: 'us', label: `US audience (${S.minUsPct}%+ or a US store)`,
+      ok: v.usStore ? (cb.usShare == null || cb.usShare >= 0.2) : (cb.usShare == null ? null : cb.usShare * 100 >= S.minUsPct),
+      value: (cb.usShare == null ? 'comments not checked' : Math.round(cb.usShare * 100) + '% US comments') + (v.usStore ? ' · 🇺🇸 US store' : '') },
+    { key: 'real', label: 'Numbers look real', ok: !(v.growth && v.growth.likesDropped), value: v.growth?.likesDropped ? `Likes dropped ${fmtK(v.growth.prevLikes)} → ${fmtK(v.likes)} (fake likes removed?)` : 'Yes' },
     { key: 'sat', label: `Not saturated (≤ ${S.maxCopycats})`, ok: competitors <= S.maxCopycats, value: `${v.saturation?.copycatPages || 0} pages · ${v.saturation?.usAds || 0} ads` }
   ];
   const fails = rules.filter(r => r.ok === false);
 
   // ---- score parts (0..1) ----
-  const bf = v.captionBait ? 0.4 : 1;   // "comment LINK for the link" pumps comments
+  // "Comment KITTY for the link" comments are people asking to buy, so they count (no penalty).
+  // Growth since the last scan beats lifetime average when we have it.
+  const growthPerHour = v.growth ? v.growth.viewsPerDay / 24 : null;
+  const speed = growthPerHour != null ? Math.max(growthPerHour, viewsPerHour * 0.5) : viewsPerHour;
+  const rising = (growthPerHour != null && growthPerHour >= 5000) || (hours <= 48 && viewsPerHour >= 5000);
   const parts = {
     // Tuned to real viral Instagram numbers: 5% like rate, 0.3% comment rate, 5 comments per 100 likes = full marks
-    buyIntent: cb.buyIntent == null ? 0.3 + clamp(commentsPerLike * bf / 0.05) * 0.3 : clamp(cb.buyIntent / 0.35),
-    engagement: (clamp(likeRate / 0.05) + clamp(commentRate * bf / 0.003) + clamp(commentsPerLike * bf / 0.05) + (shareRate ? clamp(shareRate / 0.005) : 0.5)) / 4,
-    velocity: clamp(Math.log10(Math.max(1, viewsPerHour)) / 4),       // 10K views/hr = max
+    buyIntent: cb.buyIntent == null ? 0.3 + clamp(commentsPerLike / 0.05) * 0.3 : clamp(cb.buyIntent / 0.35),
+    engagement: (clamp(likeRate / 0.05) + clamp(commentRate / 0.003) + clamp(commentsPerLike / 0.05) + (shareRate ? clamp(shareRate / 0.005) : 0.5)) / 4,
+    velocity: clamp(Math.log10(Math.max(1, speed)) / 4),       // 10K views/hr = max
     productFit: v.productFit == null ? 0.5 : v.productFit,
     saturation: competitors === 0 ? 1 : clamp(1 - competitors / (S.maxCopycats + 1)),
     margin: margin == null ? 0.5 : clamp((margin - 0.4) / 0.35)
@@ -54,11 +66,11 @@ function analyze(v, S, now = Date.now()) {
   score = Math.round(clamp(score, 0, 100));
 
   const passed = fails.length === 0;
-  const tier = !passed ? (fails.length === 1 && !v.notProduct ? 'close' : 'out') : score >= 75 ? 'banger' : 'test';
+  const tier = !passed ? (fails.length === 1 && !v.notProduct ? 'close' : 'out') : score >= (S.bangerScore || 70) ? 'banger' : 'test';
 
   return {
-    ...v, passed, fails: fails.map(f => f.label), rules, score, tier, parts,
-    stats: { hours, likeRate, commentRate, commentsPerLike, shareRate, viewsPerHour, competitors, margin }
+    ...v, passed, fails: fails.map(f => f.label), rules, score, tier, parts, rising,
+    stats: { hours, likeRate, commentRate, commentsPerLike, shareRate, viewsPerHour, growthPerHour, competitors, margin }
   };
 }
 

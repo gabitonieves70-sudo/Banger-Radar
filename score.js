@@ -14,7 +14,7 @@ const WEIGHTS = {
 const clamp = (n, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, n));
 const fmtK = n => n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'K' : String(n);
 
-const { usStoreSignal } = require('./textcheck');
+const { usStoreSignal, captionLooksUS } = require('./textcheck');
 
 function analyze(v, S, now = Date.now()) {
   if (v.usStore === undefined) v = { ...v, usStore: usStoreSignal(v.handle, v.caption) };   // older saved scans
@@ -35,10 +35,13 @@ function analyze(v, S, now = Date.now()) {
     { key: 'comments', label: `${S.minComments}+ comments`, ok: v.comments >= S.minComments, value: v.comments.toLocaleString() },
     { key: 'likes', label: `Like rate ${S.minLikeRatePct}%+`, ok: likeRate * 100 >= S.minLikeRatePct, value: (likeRate * 100).toFixed(1) + '%' },
     { key: 'product', label: 'Real physical product', ok: !v.notProduct, value: v.notProduct ? 'No (Claude)' : 'Yes' },
-    // US: a US store page (.usa / .us handle, #usa) passes unless its comments are almost all foreign
-    { key: 'us', label: `US audience (${S.minUsPct}%+ or a US store)`,
-      ok: v.usStore ? (cb.usShare == null || cb.usShare >= 0.2) : (cb.usShare == null ? null : cb.usShare * 100 >= S.minUsPct),
-      value: (cb.usShare == null ? 'comments not checked' : Math.round(cb.usShare * 100) + '% US comments') + (v.usStore ? ' · 🇺🇸 US store' : '') },
+    // US: judged by the SELLER (US store handle / English caption aimed at the US). Viral reels get worldwide
+    // comments even from US stores, so comment % only decides it in Strict US mode.
+    { key: 'us', label: S.usStrict ? `${S.minUsPct}%+ US comments` : 'Sold to the US',
+      ok: S.usStrict ? (cb.usShare == null ? null : cb.usShare * 100 >= S.minUsPct)
+        : (v.usStore ? true : captionLooksUS(v.caption) >= 0.7 ? true : (cb.usShare == null ? null : cb.usShare * 100 >= S.minUsPct)),
+      value: [v.usStore ? '🇺🇸 US store' : captionLooksUS(v.caption) >= 0.7 ? 'English caption' : 'non-English caption',
+        cb.usShare == null ? null : Math.round(cb.usShare * 100) + '% US comments'].filter(Boolean).join(' · ') },
     { key: 'real', label: 'Numbers look real', ok: !(v.growth && v.growth.likesDropped), value: v.growth?.likesDropped ? `Likes dropped ${fmtK(v.growth.prevLikes)} → ${fmtK(v.likes)} (fake likes removed?)` : 'Yes' },
     { key: 'sat', label: `Not saturated (≤ ${S.maxCopycats})`, ok: competitors <= S.maxCopycats, value: `${v.saturation?.copycatPages || 0} pages · ${v.saturation?.usAds || 0} ads` }
   ];

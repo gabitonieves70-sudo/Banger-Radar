@@ -278,7 +278,7 @@ function render() {
 
   const S = D.settings || {};
   $('#hint').innerHTML = {
-    banger: `Passed every rule <b>and</b> scored ${S.bangerScore}%+. Rules: posted ≤ ${S.maxAgeDays}d, ${fmt(S.minViews)}+ views, ${S.minComments}+ comments, ${S.minLikeRatePct}%+ like rate, real product, US audience or US store, real-looking numbers, not saturated.`,
+    banger: `Passed every rule <b>and</b> scored ${S.bangerScore}%+. Rules: posted ≤ ${S.maxAgeDays}d, ${fmt(S.minViews)}+ views, ${S.minComments}+ comments, ${S.minLikeRatePct}%+ like rate, real product, sold to the US, real-looking numbers, not saturated.`,
     rising: 'Climbing fast right now: 5K+ new views per hour since the last scan, or a brand-new reel taking off. Catch these before they peak.',
     maybe: 'Almost there: passed every rule but scored lower, or missed just one rule (the red line says which).',
     saved: 'Products you starred (saved on this device).',
@@ -442,6 +442,7 @@ async function openSettings() {
       ${sw('sIg', S.sources.instagram, '📸 Instagram Reels', 'Main source: keyword search for fresh reels')}
       ${sw('sFb', S.sources.facebookAds, '📢 Facebook + Instagram ads', 'New US product ads from the Meta Ad Library')}
       ${sw('sTt', S.sources.tiktok, '🎵 TikTok', 'Optional, small sample')}
+      ${sw('sStrict', S.usStrict, '🇺🇸 Strict US', 'Off: a US store or English caption counts as US. On: needs the min % of US comments too (viral reels get lots of foreign comments).')}
       ${sw('sFree', S.apifyFreePlan, '🆓 Apify free plan mode', 'Searches 1 keyword per run so each returns 3 full reels. Turn off after upgrading Apify.')}
     </div></div>
     <div><b>Rules a reel must pass</b><div class="fgrid" style="margin-top:8px">
@@ -472,7 +473,7 @@ async function openSettings() {
   $('#settingsBody').addEventListener('input', est); est();
   $('#sReset').onclick = () => { save(r.defaults); };
   $('#sSave').onclick = () => save({
-    sources: { instagram: $('#sIg').checked, facebookAds: $('#sFb').checked, tiktok: $('#sTt').checked }, apifyFreePlan: $('#sFree').checked,
+    sources: { instagram: $('#sIg').checked, facebookAds: $('#sFb').checked, tiktok: $('#sTt').checked }, apifyFreePlan: $('#sFree').checked, usStrict: $('#sStrict').checked,
     maxAgeDays: +$('#sAge').value, minViews: +$('#sViews').value, minComments: +$('#sCom').value, minLikeRatePct: +$('#sLike').value,
     minUsPct: +$('#sUs').value, maxCopycats: +$('#sSat').value, bangerScore: +$('#sBang').value,
     keywords: $('#sKw').value.split('\n'), adKeywords: $('#sAdKw').value.split('\n'),

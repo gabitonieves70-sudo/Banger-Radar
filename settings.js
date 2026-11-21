@@ -24,7 +24,8 @@ const DEFAULTS = {
   minViews: 50000,
   minComments: 80,
   minLikeRatePct: 1,    // likes as % of views
-  minUsPct: 60,         // % of comments that look American
+  minUsPct: 60,         // % of comments that look American (used in Strict US mode, or when the caption isn't English)
+  usStrict: false,      // true = require minUsPct US comments even for US stores
   maxCopycats: 10,
   bangerScore: 70,      // Banger % needed (plus passing every rule) to count as a banger
 
@@ -64,6 +65,7 @@ function clean(input) {
   s.scanEveryHours = n(s.scanEveryHours, 1, 168, 24);
   for (const k of Object.keys(s.sources)) s.sources[k] = !!s.sources[k];
   s.apifyFreePlan = s.apifyFreePlan !== false;
+  s.usStrict = !!s.usStrict;
   return s;
 }
 

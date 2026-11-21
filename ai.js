@@ -12,7 +12,7 @@ async function ask(prompt, maxTokens = 1500, retry = true, imageUrl = null) {
     method: 'POST',
     headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
     body: JSON.stringify({ model: MODEL, max_tokens: maxTokens, messages: [{ role: 'user', content: imageUrl
-      ? [{ type: 'image', source: { type: 'url', url: imageUrl } }, { type: 'text', text: prompt }]
+      ? [{ type: 'image', source: imageUrl }, { type: 'text', text: prompt }]
       : prompt }] }),
     signal: AbortSignal.timeout(90000)
   });
@@ -53,11 +53,25 @@ Reply with ONLY a JSON array, one object per caption, same order:
 }
 
 // ---- Pass 2: full breakdown of one video ----
+// Instagram's image links don't open for outside services, so download the thumbnail here and send the bytes.
+async function loadImage(url) {
+  if (!url) return null;
+  try {
+    const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0', Referer: 'https://www.instagram.com/' }, signal: AbortSignal.timeout(12000) });
+    const type = (res.headers.get('content-type') || '').split(';')[0];
+    if (!res.ok || !/^image\/(jpeg|png|webp|gif)$/.test(type)) return null;
+    const buf = Buffer.from(await res.arrayBuffer());
+    if (buf.length < 500 || buf.length > 4.5e6) return null;
+    return { type: 'base64', media_type: type, data: buf.toString('base64') };
+  } catch { return null; }
+}
+
 async function analyzeVideo(v, comments) {
+  const img = await loadImage(v.thumb);
   const coms = comments.slice(0, 40).map(c => '- ' + String(c).replace(/\s+/g, ' ').slice(0, 160)).join('\n') || '(no comments available)';
   return ask(`You are a product researcher for a US-only TikTok/Instagram dropshipping brand. Analyze this viral video.
 
-${v.thumb ? 'The attached picture is the video thumbnail: use it to identify exactly what the product is.\n' : ''}Platform: ${v.platform}
+${img ? 'The attached picture is the video thumbnail: use it to identify exactly what the product is.\n' : 'No picture is available: identify the product from the caption, page name and comments, and never mention a missing thumbnail or picture in your answers.\n'}Platform: ${v.platform}
 Page: @${v.handle}
 Stats: ${v.views} views, ${v.likes} likes, ${v.comments} comments, ${v.shares} shares
 Caption: ${String(v.caption || '').slice(0, 600)}
@@ -101,7 +115,7 @@ Reply with ONLY this JSON:
  "seedance_prompt": "one ready Seedance 2.0 prompt for the first 4-6s clip",
  "image_prompt": "one GPT Image / Nano Banana prompt for a product box or hero still"
 }
-Numbers 0.0-1.0 for shares/wow/product_fit. Prices in USD (supplier cost range, realistic US sell price). Give exactly 3 variants (theme swap, audience swap, holiday/season swap). Keep prompts under 90 words each. JSON only, no markdown.`, 4000, true, v.thumb || null);
+Numbers 0.0-1.0 for shares/wow/product_fit. Prices in USD (supplier cost range, realistic US sell price). Give exactly 3 variants (theme swap, audience swap, holiday/season swap). Keep prompts under 90 words each. JSON only, no markdown.`, 4000, true, img);
 }
 
 module.exports = { enabled, screenProducts, analyzeVideo, MODEL };

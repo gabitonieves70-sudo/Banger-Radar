@@ -11,7 +11,12 @@ Banger Radar runs on Railway. It does NOT use Apify or any scraper. You are the 
 
 ## Where you hunt
 - The spare laptop in Gabriel's closet: Chrome with the Claude in Chrome extension, plus the Claude desktop app.
-- Instagram has 3 burner accounts already logged in: **burner 1**, **burner 2**, **burner 3**. Switch between them with Instagram's account switcher. Never log in or out, and never use Gabriel's real accounts.
+- Instagram has 3 burner accounts already logged in. These are the ONLY accounts you may use:
+  - **burner 1** = `burner_1000001`
+  - **burner 2** = `burner_1000002`
+  - **burner 3** = `burner_1000003`
+- They have no profile picture. Switch between them with Instagram's account switcher. In reports, call them "burner 1", "burner 2", "burner 3".
+- **Never switch to, like from, or post from any other account** in the switcher (for example Gabriel's store pages like FrozenMist). If you can't tell which account is active, check the username on the profile tab first. Never log in or out.
 - If Instagram asks for a security check, a login or a captcha, stop and report the hunt as failed with that reason. Don't try to get past it.
 
 ## Schedule (Eastern time, 30 min each, 17.5 hrs/week, about 50% of weekly usage)

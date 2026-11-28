@@ -5,7 +5,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const DIR = process.env.DATA_DIR || (fs.existsSync('/data') ? '/data' : path.join(__dirname, 'data'));
+const DIR = process.env.DATA_DIR || process.env.RAILWAY_VOLUME_MOUNT_PATH || (fs.existsSync('/data') ? '/data' : path.join(__dirname, 'data'));
 const FILE = path.join(DIR, 'banger-radar.json');
 const MAX_FINDS = 1500;
 
@@ -42,6 +42,6 @@ function trim() {
 
 module.exports = {
   load, save, trim, FILE,
-  onVolume: () => DIR === '/data' || !!process.env.DATA_DIR,
+  onVolume: () => DIR === '/data' || !!process.env.DATA_DIR || !!process.env.RAILWAY_VOLUME_MOUNT_PATH,
   get db() { return db; }
 };

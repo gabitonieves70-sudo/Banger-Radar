@@ -8,6 +8,8 @@ No Apify, no paid API keys. Claude does the hunting on the burner laptop and sen
 - 📈 **Rising**: under about 12 hrs old and growing fast (about 1K+ views/hour), could become a banger
 - 🧊 **Cooled off**: a rising video that stalled (set automatically when a rising video isn't re-checked for 24 hrs and is over a day old)
 
+The hunting playbook for the Banger Radar bot chat is in `HUNTER.md`.
+
 ## Railway setup
 1. Variable **HUNT_KEY**: any long secret. Claude sends it with every find.
 2. **Volume** mounted at **/data** so finds survive redeploys.

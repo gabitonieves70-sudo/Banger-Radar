@@ -40,11 +40,4 @@ function demoFinds(now) {
   }));
 }
 
-function demoHunts(now) {
-  return [
-    { startedAt: new Date(now - 1.2 * H).toISOString(), endedAt: new Date(now - 0.7 * H).toISOString(), burners: ['burner 2', 'burner 3'], checked: 184, liked: 14, found: 3, upgraded: 1, notes: 'burner 2 dry for 10 min, switched to burner 3' },
-    { startedAt: new Date(now - 5.2 * H).toISOString(), endedAt: new Date(now - 4.7 * H).toISOString(), burners: ['burner 1'], checked: 161, liked: 11, found: 4, upgraded: 0, notes: '' }
-  ];
-}
-
-module.exports = { demoFinds, demoHunts };
+module.exports = { demoFinds };

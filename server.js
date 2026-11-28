@@ -6,7 +6,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const store = require('./store');
-const { demoFinds, demoHunts } = require('./demo');
+const { demoFinds } = require('./demo');
 
 const PORT = process.env.PORT || 3000;
 const HUNT_KEY = process.env.HUNT_KEY || '';
@@ -93,7 +93,7 @@ function withLiveLabel(f, now) {
 function payload(demo) {
   const now = Date.now();
   const finds = demo ? demoFinds(now) : Object.values(store.db.finds).map(f => withLiveLabel(f, now));
-  const hunts = demo ? demoHunts(now) : store.db.hunts.slice(-30).reverse();
+  const hunts = demo ? [] : store.db.hunts.slice(-150);   // demo hunts are made in the browser
   return {
     finds,
     hunts,
@@ -151,20 +151,29 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, { ok: true, removed: existed });
     }
 
-    // Hunt log: Claude reports each hunt. Body: { startedAt, endedAt, burners:[], checked, liked, found, upgraded, notes }
+    // Hunt log: Claude reports each hunt (and can report again to update the same slot).
+    // Body: { slot:"2026-11-28 07:00", status:"done"|"failed"|"running", reason, startedAt, endedAt,
+    //         looked, products, notProducts, skipped, liked, bangers, rising, upgraded, switches, burners:[], notes }
     if (url.pathname === '/api/hunt' && req.method === 'POST') {
       if (!authed(req, res)) return;
       const b = await readBody(req);
       if (!b) return sendJson(res, { ok: false, message: 'Body must be JSON.' }, 400);
+      const slot = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(String(b.slot || '')) ? b.slot : '';
       const hunt = {
+        slot,
+        status: ['done', 'failed', 'running'].includes(b.status) ? b.status : 'done',
+        reason: str(b.reason, 300),
         startedAt: iso(b.startedAt) || new Date().toISOString(),
         endedAt: iso(b.endedAt),
-        burners: list(b.burners, 3),
-        checked: num(b.checked), liked: num(b.liked), found: num(b.found), upgraded: num(b.upgraded),
-        notes: str(b.notes, 500)
+        looked: num(b.looked ?? b.checked), products: num(b.products), notProducts: num(b.notProducts), skipped: num(b.skipped),
+        liked: num(b.liked), bangers: num(b.bangers), rising: num(b.rising), upgraded: num(b.upgraded), switches: num(b.switches),
+        burners: list(b.burners, 6),
+        notes: str(b.notes, 600)
       };
-      store.db.hunts.push(hunt);
-      store.db.hunts = store.db.hunts.slice(-120);
+      const i = slot ? store.db.hunts.findIndex(h => h.slot === slot) : -1;
+      if (i >= 0) store.db.hunts[i] = { ...store.db.hunts[i], ...hunt, startedAt: store.db.hunts[i].startedAt || hunt.startedAt };
+      else store.db.hunts.push(hunt);
+      store.db.hunts = store.db.hunts.slice(-150);
       store.save();
       return sendJson(res, { ok: true });
     }

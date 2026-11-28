@@ -27,13 +27,19 @@ Banger Radar runs on Railway. It does NOT use Apify or any scraper. You are the 
 3. **Judge each reel in seconds** from the frame, caption, views, likes, comments and post time:
    - **Not a dropshipping product video** (memes, friends, random content): scroll past right away. **Don't like it.** That trains the feed.
    - **Dropshipping video but weak:** scroll past, no like.
-   - **📈 Rising or 🔥 Banger:** like it (save it too if it's a banger) and post it to Banger Radar.
+   - **📈 Rising, 🔥 Banger or 💎 Super Banger:** like it (save it too if it's a banger or super banger) and post it to Banger Radar.
 4. **No banger or rising video in 10 minutes → switch** to the next burner. Then finish on whichever burner is finding the most.
 5. **Limits so the burners don't look like bots:** at most about 15–20 likes per burner per hunt.
 6. **Re-check** the rising videos that are already on the site. If one now hits banger numbers, post it again with `"label":"banger"` (the site marks it upgraded). If it stalled, post it with `"label":"cooled"`.
 7. Post the hunt report.
 
 ## Labels
+**💎 SUPER BANGER: exploding (rare, the best of the best)**
+- About a day old (roughly 1–2 days max)
+- Around 500K+ likes and 30K–50K+ comments already (close to that is fine)
+- Must be a real dropshipping product video, sold to the US
+- Like it, save it, and post it with `"label":"super"`. If a banger you already posted reaches these numbers, post it again with `"label":"super"` (the site marks it upgraded).
+
 **🔥 BANGER: already blowing up**
 - Posted about 12 hours to 7 days ago (most will be 1–2 days old)
 - 50K+ views, 80+ comments
@@ -59,7 +65,7 @@ The easiest way: open https://banger-radar-production.up.railway.app in a Chrome
 fetch('/api/finds', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-hunt-key': 'HUNT_KEY_HERE' },
   body: JSON.stringify({ finds: [{
     url: 'https://www.instagram.com/reel/XXXX/',   // required
-    label: 'banger',                               // banger | rising | cooled
+    label: 'banger',                               // super | banger | rising | cooled
     score: 87,                                     // banger % 0-100
     product: 'Light-up dog raincoat',
     postedAt: '2026-11-27T14:00:00Z',              // when the reel was posted
@@ -87,7 +93,7 @@ fetch('/api/hunt', { method: 'POST', headers: { 'Content-Type': 'application/jso
     notProducts: 132,   // not dropshipping
     skipped: 125,       // skipped instantly
     liked: 14,          // liked (good, a little viral dropshipping videos)
-    bangers: 2, rising: 3, upgraded: 1,
+    supers: 0, bangers: 2, rising: 3, upgraded: 1,
     switches: 1, burners: ['burner 2', 'burner 3'],
     notes: 'burner 2 dry for 10 min, switched to burner 3'
   }) }).then(r => r.json())

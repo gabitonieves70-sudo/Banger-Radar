@@ -20,7 +20,8 @@ const SCHEDULE = {
   weekend: ['09:00', '13:00', '16:00', '19:00', '23:00']
 };
 
-const LABELS = ['banger', 'rising', 'cooled'];
+const LABELS = ['super', 'banger', 'rising', 'cooled'];
+const RANK = { cooled: 0, rising: 1, banger: 2, super: 3 };
 const BURNERS = ['burner 1', 'burner 2', 'burner 3'];
 const HOUR = 36e5, DAY = 24 * HOUR;
 
@@ -78,7 +79,7 @@ function upsert(raw, now) {
     updatedAt: new Date(now).toISOString(),
   };
   f.history = [...(old?.history || []), { t: new Date(now).toISOString(), views: f.views, likes: f.likes, comments: f.comments, label }].slice(-12);
-  if (old && old.label === 'rising' && label === 'banger') f.upgradedAt = new Date(now).toISOString();
+  if (old && RANK[label] > RANK[old.label] && label !== 'cooled' && old.label !== 'cooled') { f.upgradedAt = new Date(now).toISOString(); f.upgradedFrom = old.label; }
   store.db.finds[id] = f;
   return { id, isNew: !old, upgraded: !!f.upgradedAt && f.upgradedAt === f.updatedAt };
 }
@@ -166,7 +167,7 @@ const server = http.createServer(async (req, res) => {
         startedAt: iso(b.startedAt) || new Date().toISOString(),
         endedAt: iso(b.endedAt),
         looked: num(b.looked ?? b.checked), products: num(b.products), notProducts: num(b.notProducts), skipped: num(b.skipped),
-        liked: num(b.liked), bangers: num(b.bangers), rising: num(b.rising), upgraded: num(b.upgraded), switches: num(b.switches),
+        liked: num(b.liked), supers: num(b.supers), bangers: num(b.bangers), rising: num(b.rising), upgraded: num(b.upgraded), switches: num(b.switches),
         burners: list(b.burners, 6),
         notes: str(b.notes, 600)
       };

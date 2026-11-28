@@ -21,6 +21,15 @@ function load() {
   }
 }
 
+function flush() {
+  clearTimeout(timer); timer = null;
+  try {
+    const tmp = FILE + '.tmp';
+    fs.writeFileSync(tmp, JSON.stringify(db));
+    fs.renameSync(tmp, FILE);
+  } catch (e) { console.error('[store] flush failed:', e.message); }
+}
+
 let timer = null;
 function save() {
   clearTimeout(timer);
@@ -41,7 +50,7 @@ function trim() {
 }
 
 module.exports = {
-  load, save, trim, FILE,
+  load, save, flush, trim, FILE,
   onVolume: () => DIR === '/data' || !!process.env.DATA_DIR || !!process.env.RAILWAY_VOLUME_MOUNT_PATH,
   get db() { return db; }
 };

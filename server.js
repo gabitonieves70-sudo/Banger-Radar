@@ -195,4 +195,15 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
+// Railway stops the old copy with SIGTERM on every deploy. Save and exit cleanly
+// so it isn't reported as a crash and no finds are lost.
+function shutdown(sig) {
+  console.log(`[server] ${sig} received, saving and shutting down`);
+  store.flush();
+  server.close(() => process.exit(0));
+  setTimeout(() => process.exit(0), 3000).unref();
+}
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('SIGINT', () => shutdown('SIGINT'));
+
 server.listen(PORT, () => console.log(`Banger Radar running on port ${PORT}${HUNT_KEY ? '' : ' (HUNT_KEY not set: hunts cannot post yet)'}`));

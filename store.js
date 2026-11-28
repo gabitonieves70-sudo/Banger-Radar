@@ -1,0 +1,47 @@
+// Banger Radar storage - one JSON file, no database, no outside services.
+// On Railway, attach a Volume mounted at /data so finds survive redeploys.
+// (Without a volume, everything still works but resets on each deploy.)
+
+const fs = require('fs');
+const path = require('path');
+
+const DIR = process.env.DATA_DIR || (fs.existsSync('/data') ? '/data' : path.join(__dirname, 'data'));
+const FILE = path.join(DIR, 'banger-radar.json');
+const MAX_FINDS = 1500;
+
+let db = { finds: {}, hunts: [] };
+
+function load() {
+  try {
+    fs.mkdirSync(DIR, { recursive: true });
+    if (fs.existsSync(FILE)) db = { finds: {}, hunts: [], ...JSON.parse(fs.readFileSync(FILE, 'utf8')) };
+    console.log(`[store] ${Object.keys(db.finds).length} finds loaded from ${FILE}`);
+  } catch (e) {
+    console.error('[store] could not load, starting empty:', e.message);
+  }
+}
+
+let timer = null;
+function save() {
+  clearTimeout(timer);
+  timer = setTimeout(() => {
+    try {
+      const tmp = FILE + '.tmp';
+      fs.writeFileSync(tmp, JSON.stringify(db));
+      fs.renameSync(tmp, FILE);
+    } catch (e) { console.error('[store] save failed:', e.message); }
+  }, 200);
+}
+
+function trim() {
+  const ids = Object.keys(db.finds);
+  if (ids.length <= MAX_FINDS) return;
+  ids.sort((a, b) => new Date(db.finds[a].updatedAt) - new Date(db.finds[b].updatedAt));
+  for (const id of ids.slice(0, ids.length - MAX_FINDS)) delete db.finds[id];
+}
+
+module.exports = {
+  load, save, trim, FILE,
+  onVolume: () => DIR === '/data' || !!process.env.DATA_DIR,
+  get db() { return db; }
+};

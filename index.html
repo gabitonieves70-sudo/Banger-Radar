@@ -4,519 +4,430 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Banger Radar</title>
-<meta name="theme-color" content="#0a0b0f">
+<meta name="theme-color" content="#07080c">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📡</text></svg>">
 <style>
 :root{
-  --bg:#0a0b0f; --s1:#12141b; --s2:#191c25; --s3:#222634; --line:#262b3a; --text:#eef1f7; --dim:#8b93a7; --faint:#5d6578;
-  --hot:#ff5a1f; --hot2:#ffb020; --good:#2bd47d; --warn:#ffc53d; --bad:#ff4d6a; --blue:#5aa9ff; --ig1:#f58529; --ig2:#dd2a7b; --ig3:#8134af;
-  --r:16px;
+  --bg:#07080c;--s1:#0f1118;--s2:#161923;--s3:#1e2230;--line:#232838;--line2:#2f3548;
+  --text:#f2f4f8;--dim:#8f97ab;--faint:#5c6378;
+  --hot:#ff5a1f;--hot2:#ffb020;--rise:#22d3ee;--rise2:#3b82f6;--cool:#7c8aa5;--good:#2bd47d;--bad:#ff4d6a;
+  --r:18px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{background:var(--bg);color:var(--text);font:14.5px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+html,body{background:var(--bg);color:var(--text);font:14.5px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+body{background:radial-gradient(900px 500px at 85% -10%,rgba(255,90,31,.13),transparent 60%),radial-gradient(700px 420px at -10% 10%,rgba(34,211,238,.08),transparent 60%),var(--bg);min-height:100vh}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
-a{color:inherit}
-input,select,textarea{font:inherit;color:var(--text);background:var(--s2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;outline:none;width:100%}
-input:focus,select:focus,textarea:focus{border-color:var(--hot)}
-.wrap{max-width:1280px;margin:0 auto;padding:0 16px}
+a{color:inherit;text-decoration:none}
+input,select{font:inherit;color:var(--text);background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:10px 12px;outline:none;width:100%;appearance:none}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--dim) 50%),linear-gradient(135deg,var(--dim) 50%,transparent 50%);background-position:calc(100% - 16px) 52%,calc(100% - 11px) 52%;background-size:5px 5px;background-repeat:no-repeat;padding-right:28px}
+input:focus,select:focus{border-color:var(--hot)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
 
 /* header */
-header{position:sticky;top:0;z-index:20;background:rgba(10,11,15,.88);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-.hrow{display:flex;align-items:center;gap:12px;height:62px}
-.logo{width:34px;height:34px;border-radius:50%;flex:none;position:relative;overflow:hidden;border:1px solid rgba(255,90,31,.5);
-  background:radial-gradient(circle,var(--hot) 0 16%,transparent 17%),repeating-radial-gradient(circle,transparent 0 6px,rgba(255,90,31,.3) 6px 7px)}
-.logo::after{content:"";position:absolute;inset:0;background:conic-gradient(rgba(255,176,32,.6),transparent 28%);animation:spin 2.6s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.brand b{font-size:18px;letter-spacing:.2px}.brand b span{color:var(--hot)}
+header{position:sticky;top:0;z-index:30;background:rgba(7,8,12,.82);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.hrow{display:flex;align-items:center;gap:12px;height:64px}
+.radar{width:38px;height:38px;border-radius:50%;flex:none;position:relative;overflow:hidden;border:1px solid rgba(255,90,31,.55);
+  background:radial-gradient(circle,var(--hot) 0 12%,transparent 13%),repeating-radial-gradient(circle,transparent 0 6px,rgba(255,90,31,.28) 6px 7px)}
+.radar::after{content:"";position:absolute;inset:0;background:conic-gradient(rgba(255,176,32,.75),transparent 26%);animation:spin 2.4s linear infinite}
+.radar i{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--hot2);top:9px;left:24px;box-shadow:0 0 8px var(--hot2);animation:blip 2.4s infinite}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes blip{0%,60%{opacity:0}70%{opacity:1}100%{opacity:0}}
+.brand b{font-size:19px;font-weight:800;letter-spacing:-.2px}.brand b span{background:linear-gradient(90deg,var(--hot),var(--hot2));-webkit-background-clip:text;background-clip:text;color:transparent}
 .brand small{display:block;color:var(--dim);font-size:11.5px;margin-top:-2px}
 .grow{flex:1}
-.pill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--dim);background:var(--s1);border:1px solid var(--line);border-radius:999px;padding:6px 11px;white-space:nowrap}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--good);animation:pl 1.6s infinite}.dot.off{background:var(--faint);animation:none}
-@keyframes pl{50%{opacity:.3}}
-.btn{display:inline-flex;align-items:center;gap:7px;border-radius:11px;padding:9px 14px;font-weight:600;font-size:13.5px;background:var(--s2);border:1px solid var(--line);white-space:nowrap}
-.btn:hover{border-color:#3a4155}
-.btn.primary{background:linear-gradient(135deg,var(--hot),#ff7a3d);border-color:transparent;color:#fff}
-.btn.primary:disabled{opacity:.55;cursor:default}
-.btn.sm{padding:7px 11px;font-size:12.5px;border-radius:9px}
-.icon-btn{width:40px;height:40px;border-radius:11px;background:var(--s2);border:1px solid var(--line);display:grid;place-items:center;font-size:17px}
+.pill{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--dim);background:var(--s1);border:1px solid var(--line);border-radius:999px;padding:7px 12px;white-space:nowrap}
+.pill b{color:var(--text);font-weight:600}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--good);box-shadow:0 0 10px var(--good);animation:pl 1.4s infinite;flex:none}
+.dot.wait{background:var(--hot2);box-shadow:0 0 10px var(--hot2);animation:none}.dot.off{background:var(--faint);box-shadow:none;animation:none}
+@keyframes pl{50%{opacity:.35}}
+@media(max-width:560px){.brand small{display:none}.pill .long{display:none}}
 
-/* notice */
-.notice{margin:14px 0 0;padding:11px 14px;border-radius:12px;font-size:13px;border:1px solid}
-.notice.err{background:rgba(255,77,106,.07);border-color:rgba(255,77,106,.3);color:#ffc0cb}
-.notice.info{background:rgba(90,169,255,.07);border-color:rgba(90,169,255,.3);color:#cfe4ff}
+/* notices */
+.notice{margin:14px 0 0;padding:12px 14px;border-radius:14px;font-size:13px;border:1px solid}
+.notice.warn{background:rgba(255,176,32,.07);border-color:rgba(255,176,32,.3);color:#ffe2b0}
+.notice.info{background:rgba(34,211,238,.06);border-color:rgba(34,211,238,.28);color:#c9f3fb}
+.notice a{text-decoration:underline}
 
-/* stats strip */
-.strip{display:flex;gap:10px;overflow-x:auto;padding:14px 0 4px;scrollbar-width:none}.strip::-webkit-scrollbar{display:none}
-.st{flex:none;background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:9px 13px;min-width:118px}
-.st b{display:block;font-size:18px}.st span{font-size:11.5px;color:var(--dim)}
+/* stat tiles */
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:18px 0 4px}
+@media(max-width:700px){.tiles{grid-template-columns:repeat(2,1fr)}}
+.tile{background:linear-gradient(180deg,var(--s2),var(--s1));border:1px solid var(--line);border-radius:16px;padding:14px 15px;position:relative;overflow:hidden}
+.tile b{display:block;font-size:28px;font-weight:800;letter-spacing:-.5px;line-height:1.1}
+.tile span{font-size:12px;color:var(--dim)}
+.tile em{position:absolute;right:12px;top:10px;font-style:normal;font-size:20px;opacity:.9}
+.tile.hot{border-color:rgba(255,90,31,.35)}.tile.hot b{color:#ff8a55}
+.tile.rise{border-color:rgba(34,211,238,.3)}.tile.rise b{color:#5fe3f5}
 
 /* tabs + filters */
-.tabs{display:flex;gap:6px;overflow-x:auto;padding:14px 0 10px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
-.tab{flex:none;padding:8px 13px;border-radius:999px;background:var(--s1);border:1px solid var(--line);color:var(--dim);font-size:13px;font-weight:600}
-.tab.on{background:var(--text);color:#000;border-color:var(--text)}
-.tab i{font-style:normal;opacity:.65;margin-left:4px}
-.filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:8px;padding-bottom:12px}
-@media(max-width:820px){.filters{grid-template-columns:1fr 1fr}.filters .search{grid-column:1/-1}}
-.hint{color:var(--dim);font-size:12.5px;padding:2px 0 12px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:16px 0 12px}
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1 1 auto;min-width:0}.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;padding:9px 14px;border-radius:999px;background:var(--s1);border:1px solid var(--line);color:var(--dim);font-size:13px;font-weight:650}
+.tab.on{background:var(--text);color:#06070a;border-color:var(--text)}
+.tab i{font-style:normal;opacity:.6;margin-left:5px}
+.filters{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:8px;width:100%}
+@media(max-width:640px){.filters{grid-template-columns:1fr 1fr}.filters .search{grid-column:1/-1}}
 
 /* cards */
-.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));padding-bottom:60px}
-.card{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;transition:border-color .15s,transform .15s}
-.card:hover{border-color:#394055;transform:translateY(-1px)}
-.card.banger{border-color:rgba(255,90,31,.5);box-shadow:0 10px 30px -18px rgba(255,90,31,.8)}
-.thumb{height:150px;position:relative;background:linear-gradient(135deg,#1c1f2b,#141720);overflow:hidden}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));padding:4px 0 26px}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;transition:transform .15s,border-color .15s;cursor:pointer}
+.card:hover{transform:translateY(-2px);border-color:var(--line2)}
+.card.banger{border-color:rgba(255,90,31,.45);box-shadow:0 18px 40px -26px rgba(255,90,31,.9)}
+.card.rising{border-color:rgba(34,211,238,.35);box-shadow:0 18px 40px -28px rgba(34,211,238,.8)}
+.card.cooled{opacity:.72}
+.thumb{aspect-ratio:4/3.4;position:relative;overflow:hidden;background:linear-gradient(140deg,#1d2130,#11131b)}
 .thumb img{width:100%;height:100%;object-fit:cover;display:block}
-.thumb .ph{position:absolute;inset:0;display:grid;place-items:center;font-size:46px;opacity:.55}
-.thumb .plat{position:absolute;left:10px;top:10px;font-size:11.5px;font-weight:700;padding:4px 8px;border-radius:8px;background:rgba(0,0,0,.6);backdrop-filter:blur(6px)}
-.plat.instagram{background:linear-gradient(135deg,var(--ig1),var(--ig2),var(--ig3))}
-.thumb .age{position:absolute;right:10px;top:10px;font-size:11.5px;padding:4px 8px;border-radius:8px;background:rgba(0,0,0,.6)}
-.thumb .ring{position:absolute;right:10px;bottom:10px;box-shadow:0 0 0 3px rgba(0,0,0,.35)}
-.ring{--p:0;--c:var(--hot);width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--p)*1%),#2a2f3e 0);box-shadow:0 0 0 4px var(--s1)}
-.ring b{width:46px;height:46px;border-radius:50%;background:var(--s1);display:grid;place-items:center;font-size:16px}
-.cbody{padding:12px 14px 14px;display:flex;flex-direction:column;gap:9px;flex:1}
-.tier{font-size:11px;font-weight:800;letter-spacing:.7px}
-.pname{font-size:16px;font-weight:700;line-height:1.25}
-.sub{color:var(--dim);font-size:12.5px}
+.thumb .ph{position:absolute;inset:0;display:grid;place-items:center;font-size:62px}
+.thumb .ph::before{content:"";position:absolute;inset:0;background:repeating-radial-gradient(circle at 50% 50%,transparent 0 22px,rgba(255,255,255,.025) 22px 23px)}
+.thumb::after{content:"";position:absolute;inset:auto 0 0 0;height:55%;background:linear-gradient(transparent,rgba(7,8,12,.92));pointer-events:none}
+.badge{position:absolute;z-index:2;font-size:11.5px;font-weight:800;padding:5px 9px;border-radius:9px;letter-spacing:.3px;backdrop-filter:blur(8px)}
+.b-label{left:10px;top:10px}
+.b-label.banger{background:linear-gradient(135deg,var(--hot),#ff8a3d);color:#fff}
+.b-label.rising{background:linear-gradient(135deg,#0891b2,var(--rise2));color:#fff}
+.b-label.cooled{background:rgba(124,138,165,.35);color:#dfe5f0}
+.b-age{right:10px;top:10px;background:rgba(0,0,0,.55);font-weight:600}
+.b-new{left:10px;top:42px;background:var(--good);color:#04210f}
+.b-up{left:10px;top:42px;background:var(--hot2);color:#2a1700}
+.over{position:absolute;z-index:2;left:12px;right:12px;bottom:10px;display:flex;align-items:flex-end;gap:10px}
+.over .pn{flex:1;font-size:16.5px;font-weight:750;line-height:1.2;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+.ring{--p:0;--c:var(--hot);width:54px;height:54px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--p)*1%),rgba(255,255,255,.12) 0)}
+.ring b{width:44px;height:44px;border-radius:50%;background:#0b0d13;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800}
+.ring b small{font-size:9px;opacity:.6;margin-left:1px}
+.cbody{padding:12px 14px 14px;display:flex;flex-direction:column;gap:10px;flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:11.5px;padding:4px 9px;border-radius:999px;background:var(--s2);border:1px solid var(--line);color:#cdd3e0}
 .nums{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.num{background:var(--s2);border-radius:10px;padding:6px 4px;text-align:center}
-.num b{display:block;font-size:13.5px}.num span{font-size:10.5px;color:var(--dim)}
-.bar{height:6px;border-radius:5px;background:#2a2f3e;overflow:hidden;display:flex}
-.bar i{display:block;height:100%}
-.chips{display:flex;flex-wrap:wrap;gap:5px}
-.chip{font-size:11.5px;padding:3px 8px;border-radius:7px;background:var(--s2);border:1px solid var(--line);color:#cdd3e0}
-.chip.g{color:var(--good);border-color:rgba(43,212,125,.35);background:rgba(43,212,125,.08)}
-.chip.y{color:var(--warn);border-color:rgba(255,197,61,.35);background:rgba(255,197,61,.08)}
-.chip.r{color:var(--bad);border-color:rgba(255,77,106,.35);background:rgba(255,77,106,.08)}
-.chip.b{color:var(--blue);border-color:rgba(90,169,255,.35);background:rgba(90,169,255,.08)}
-.why{font-size:12.5px;color:#ffc0cb}
-.cacts{display:flex;gap:6px;margin-top:auto;padding-top:4px}
-.cacts .btn{flex:1;justify-content:center}
-.star.on{color:var(--hot2)}
-.empty{grid-column:1/-1;text-align:center;color:var(--dim);padding:60px 20px;background:var(--s1);border:1px dashed var(--line);border-radius:var(--r)}
-.empty>b:first-child{display:block;color:var(--text);font-size:16px;margin-bottom:6px}
-.empty b{color:var(--text)}
+.nums div{background:var(--s2);border-radius:10px;padding:7px 6px;text-align:center}
+.nums b{display:block;font-size:14px}.nums span{font-size:10.5px;color:var(--dim)}
+.hook{font-size:12.5px;color:var(--dim)}.hook b{color:var(--text);font-weight:600}
+.cfoot{display:flex;align-items:center;gap:8px;margin-top:auto}
+.cfoot .by{flex:1;font-size:11.5px;color:var(--faint)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:11px;padding:9px 13px;font-weight:650;font-size:13px;background:var(--s2);border:1px solid var(--line);white-space:nowrap}
+.btn:hover{border-color:var(--line2)}
+.btn.primary{background:linear-gradient(135deg,var(--hot),#ff7a3d);border-color:transparent;color:#fff}
+.star{width:38px;height:38px;border-radius:11px;background:var(--s2);border:1px solid var(--line);display:grid;place-items:center;font-size:16px;flex:none}
+.star.on{color:var(--hot2);border-color:rgba(255,176,32,.5)}
+
+.empty{grid-column:1/-1;text-align:center;padding:56px 20px;border:1px dashed var(--line2);border-radius:var(--r);color:var(--dim)}
+.empty b{display:block;color:var(--text);font-size:17px;margin-bottom:6px}
+.empty .big{font-size:42px;margin-bottom:8px}
+
+/* lower panels */
+.panels{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;padding-bottom:60px}
+@media(max-width:860px){.panels{grid-template-columns:1fr}}
+.panel{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.panel h3{font-size:15px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.hunt{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.hunt:first-of-type{border-top:0}
+.hunt .when{width:92px;flex:none;font-size:12.5px;color:var(--dim)}
+.hunt .when b{display:block;color:var(--text);font-size:13.5px}
+.hunt .what{font-size:12.5px;color:var(--dim)}.hunt .what b{color:var(--text)}
+.sched{display:grid;grid-template-columns:52px repeat(5,1fr);gap:5px;font-size:11.5px}
+.sched .d{color:var(--dim);font-weight:700;display:flex;align-items:center}
+.sched .s{background:var(--s2);border:1px solid var(--line);border-radius:8px;padding:6px 2px;text-align:center;color:#cdd3e0}
+.sched .s.next{border-color:var(--hot);color:#fff;background:rgba(255,90,31,.15)}
+.sched .s.now{border-color:var(--good);color:#fff;background:rgba(43,212,125,.15)}
+.sched .today{color:var(--text)}
+.muted{color:var(--faint);font-size:12px;margin-top:10px}
 
 /* drawer */
-.scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:40;opacity:0;pointer-events:none;transition:.2s}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:.2s;z-index:40}
 .scrim.on{opacity:1;pointer-events:auto}
-.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);background:var(--bg);border-left:1px solid var(--line);z-index:41;transform:translateX(100%);transition:transform .25s;overflow-y:auto}
+.drawer{position:fixed;z-index:50;top:0;right:0;bottom:0;width:min(520px,100%);background:var(--s1);border-left:1px solid var(--line);transform:translateX(100%);transition:transform .25s ease;overflow-y:auto}
 .drawer.on{transform:none}
-.dhead{position:sticky;top:0;background:rgba(10,11,15,.94);backdrop-filter:blur(10px);padding:14px 16px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;z-index:2}
-.dbody{padding:16px;display:grid;gap:14px}
-.sec{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:13px}
-.sec h4{font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:var(--dim);margin-bottom:9px}
-.rules{display:grid;gap:6px}
-.rule{display:flex;justify-content:space-between;gap:10px;font-size:13px}
-.rule span:last-child{color:var(--dim)}
-.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:13px}
-.kv span:nth-child(odd){color:var(--dim)}
-.parts{display:grid;gap:6px;font-size:12.5px}
-.parts div{display:grid;grid-template-columns:110px 1fr 44px;gap:8px;align-items:center}
-.pb{height:6px;border-radius:4px;background:#2a2f3e;overflow:hidden}.pb i{display:block;height:100%;background:linear-gradient(90deg,var(--hot),var(--hot2))}
-.q{font-size:12.5px;background:var(--s2);border:1px solid var(--line);padding:6px 9px;border-radius:9px}
-.vi{background:var(--s2);border:1px solid var(--line);border-radius:10px;padding:9px;font-size:13px}
-.vi span{color:var(--dim)}
-.mono{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#cfd6e4;white-space:pre-wrap;margin-top:5px}
-.copy{float:right;font-size:11.5px;font-weight:700;color:#fff;background:var(--hot);border-radius:7px;padding:3px 9px}
-.verdict{font-size:13.5px;line-height:1.5}
-.links{display:flex;flex-wrap:wrap;gap:6px}
-
-/* modal */
-.modal{position:fixed;inset:0;z-index:50;display:none;place-items:center;padding:16px;background:rgba(0,0,0,.6)}
-.modal.on{display:grid}
-.mbox{background:var(--bg);border:1px solid var(--line);border-radius:18px;width:min(720px,100%);max-height:92vh;overflow-y:auto}
-.mhead{position:sticky;top:0;background:var(--bg);padding:16px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;z-index:2}
-.mbody{padding:16px 18px;display:grid;gap:16px}
-.fgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
-@media(max-width:620px){.fgrid{grid-template-columns:1fr 1fr}}
-label.f{display:grid;gap:5px;font-size:12.5px;color:var(--dim)}
-.tog{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--s1);border:1px solid var(--line);border-radius:11px;padding:10px 12px;font-size:13.5px}
-.tog small{display:block;color:var(--dim);font-size:11.5px}
-.sw{position:relative;width:42px;height:24px;flex:none}
-.sw input{opacity:0;width:0;height:0}
-.sw span{position:absolute;inset:0;background:#2a2f3e;border-radius:99px;transition:.2s}
-.sw span::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}
-.sw input:checked+span{background:var(--hot)}.sw input:checked+span::after{transform:translateX(18px)}
-.cost{font-size:12.5px;color:var(--dim)}
-.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--s3);border:1px solid var(--line);padding:11px 16px;border-radius:12px;font-size:13.5px;z-index:60;opacity:0;transition:.25s;pointer-events:none;max-width:90vw}
-.toast.on{opacity:1;transform:translateX(-50%)}
-@media(max-width:620px){.pill.status{display:none}.brand small{display:none}}
+@media(max-width:600px){.drawer{top:auto;height:92vh;width:100%;border-left:0;border-top:1px solid var(--line);border-radius:22px 22px 0 0;transform:translateY(100%)}}
+.dhead{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:14px 16px;background:rgba(15,17,24,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.x{width:38px;height:38px;border-radius:11px;background:var(--s2);border:1px solid var(--line);display:grid;place-items:center}
+.dbody{padding:16px;display:flex;flex-direction:column;gap:16px}
+.sec h4{font-size:11.5px;letter-spacing:.8px;text-transform:uppercase;color:var(--faint);margin-bottom:8px}
+.sec p{color:#d6dbe6}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kv div{background:var(--s2);border-radius:12px;padding:10px}
+.kv b{display:block;font-size:16px}.kv span{font-size:11px;color:var(--dim)}
+.kv .g{color:var(--good);font-size:11px}
+.vlist{display:flex;flex-direction:column;gap:6px}
+.vlist div{background:var(--s2);border-radius:10px;padding:9px 11px}
+.hist{display:flex;flex-direction:column;gap:2px;font-size:12.5px}
+.hist div{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);color:var(--dim)}
+.hist div b{color:var(--text);font-weight:600}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);opacity:0;background:var(--text);color:#000;padding:10px 16px;border-radius:12px;font-weight:600;font-size:13px;transition:.2s;z-index:60}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+footer{color:var(--faint);font-size:12px;text-align:center;padding:0 0 30px}
 </style>
 </head>
 <body>
 <header>
   <div class="wrap hrow">
-    <div class="logo"></div>
-    <div class="brand"><b>Banger <span>Radar</span></b><small>Instagram-first product finder</small></div>
+    <div class="radar"><i></i></div>
+    <div class="brand"><b>Banger <span>Radar</span></b><small>Fresh dropshipping bangers, hunted by Claude</small></div>
     <div class="grow"></div>
-    <span class="pill status" id="statusPill"><span class="dot off"></span>Loading…</span>
-    <button class="btn primary" id="scanBtn">⟳ Scan now</button>
-    <button class="icon-btn" id="settingsBtn" title="Settings">⚙️</button>
+    <div class="pill" id="hunter"><span class="dot off"></span>Loading…</div>
   </div>
 </header>
 
 <main class="wrap">
   <div id="notices"></div>
-  <div class="strip" id="strip"></div>
-  <div class="tabs" id="tabs"></div>
-  <div class="filters" id="filters">
-    <input class="search" id="q" placeholder="🔎 Search products, niches, captions, @pages…">
-    <select id="fPlat"><option value="all">All platforms</option><option value="instagram">📸 Instagram</option><option value="tiktok">🎵 TikTok</option></select>
-    <select id="fNiche"><option value="all">All niches</option></select>
-    <select id="fAge"><option value="999">Any time</option><option value="24">Last 24 hrs</option><option value="72">Last 3 days</option><option value="168">Last 7 days</option></select>
-    <select id="fSort">
-      <option value="score">Sort: Banger %</option><option value="vph">Sort: Views / hour</option><option value="views">Sort: Most views</option>
-      <option value="comments">Sort: Most comments</option><option value="intent">Sort: Buy intent</option><option value="new">Sort: Newest</option>
-    </select>
+  <div class="tiles" id="tiles"></div>
+
+  <div class="bar">
+    <div class="tabs" id="tabs"></div>
+    <div class="filters">
+      <input class="search" id="q" placeholder="🔎  Search product, niche, hook, @page…">
+      <select id="fNiche"><option value="all">All niches</option></select>
+      <select id="fSort">
+        <option value="found">Newest found</option>
+        <option value="score">Highest banger %</option>
+        <option value="vph">Fastest growing</option>
+        <option value="views">Most views</option>
+        <option value="comments">Most comments</option>
+        <option value="posted">Newest posted</option>
+      </select>
+    </div>
   </div>
-  <div class="hint" id="hint"></div>
+
   <div class="grid" id="grid"></div>
+
+  <div class="panels">
+    <div class="panel"><h3>🛰️ Recent hunts</h3><div id="hunts"></div></div>
+    <div class="panel"><h3>🗓️ Hunt schedule <span style="font-weight:500;color:var(--dim);font-size:12px">Eastern · 30 min each</span></h3><div id="sched"></div>
+      <div class="muted">5 hunts a day · 2.5 hrs/day · 17.5 hrs/week. Rotates burner 1 → 2 → 3.</div></div>
+  </div>
 </main>
+<footer>Banger Radar · 🔥 Banger = already blowing up · 📈 Rising = early, could blow up · 🧊 Cooled = stalled</footer>
 
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer"></aside>
-
-<div class="modal" id="settingsModal">
-  <div class="mbox">
-    <div class="mhead"><b style="font-size:17px">⚙️ Settings</b><div class="grow"></div><button class="icon-btn" data-close>✕</button></div>
-    <div class="mbody" id="settingsBody">Loading…</div>
-  </div>
-</div>
 <div class="toast" id="toast"></div>
 
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt = n => n == null ? '—' : n >= 1e6 ? (n/1e6).toFixed(1).replace(/\.0$/,'')+'M' : n >= 1e3 ? (n/1e3).toFixed(1).replace(/\.0$/,'')+'K' : String(Math.round(n));
-const pct = (x, d=1) => x == null ? '—' : (x*100).toFixed(d).replace(/\.0$/,'') + '%';
-const ago = h => h < 1 ? Math.round(h*60)+'m ago' : h < 48 ? Math.round(h)+'h ago' : Math.round(h/24)+'d ago';
-const sinceIso = iso => ago((Date.now() - new Date(iso)) / 36e5);
-const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
-const NICHE_EMOJI = { Dogs:'🐶', Cats:'🐱', Pets:'🐾', Baby:'🍼', Kids:'🧸', Car:'🚗', Kitchen:'🍳', Home:'🏠', Beauty:'💄', Fitness:'💪', Faith:'✝️', Holiday:'🎄', Gadgets:'🔌', Outdoors:'🏕️', Fashion:'👗' };
-const TIERS = { banger:['🔥 BANGER','var(--hot)'], test:['🧪 WORTH TESTING','var(--warn)'], close:['👀 CLOSE CALL','var(--blue)'], out:['❌ FILTERED','var(--bad)'] };
-const PARTS = { buyIntent:'Buy intent', engagement:'Engagement', velocity:'Velocity', productFit:'Product fit', saturation:'Low saturation', margin:'Margin' };
+const fmt = n => n == null || !isFinite(n) ? '—' : n >= 1e6 ? (n/1e6).toFixed(1).replace(/\.0$/,'')+'M' : n >= 1e3 ? (n/1e3).toFixed(1).replace(/\.0$/,'')+'K' : String(Math.round(n));
+const pct = (x, d=1) => x == null || !isFinite(x) ? '—' : (x*100).toFixed(d).replace(/\.0$/,'') + '%';
+const hrsSince = iso => iso ? (Date.now() - new Date(iso)) / 36e5 : null;
+const ago = h => h == null ? '—' : h < 1 ? Math.max(1, Math.round(h*60))+'m ago' : h < 48 ? Math.round(h)+'h ago' : Math.round(h/24)+'d ago';
+const ls = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+const DEMO = new URLSearchParams(location.search).has('demo');
+const EMOJI = { dogs:'🐶', dog:'🐶', cats:'🐱', cat:'🐱', pets:'🐾', baby:'🍼', kids:'🧸', car:'🚗', cars:'🚗', kitchen:'🍳', home:'🏠', beauty:'💄', fitness:'💪', faith:'✝️', holiday:'🎄', christmas:'🎄', gadgets:'🔌', tech:'🔌', outdoors:'🏕️', fashion:'👗', gaming:'🎮', golf:'⛳' };
+const LABEL = { banger:['🔥 BANGER','var(--hot)'], rising:['📈 RISING','var(--rise)'], cooled:['🧊 COOLED','var(--cool)'] };
 
-let D = { videos: [], ads: [], status: {}, settings: null, weights: {} };
-let view = null, saved = store.get('br_saved', {}), pin = store.get('br_pin', ''), poll = null;
+let D = { finds: [], hunts: [], schedule: null, server: {} };
+let view = 'all', saved = ls.get('br_saved3', {});
 
-function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 2800); }
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 2600); }
 
-const VIEWS = {
-  banger: ['🔥 Bangers', v => v.tier === 'banger'],
-  rising: ['🚀 Rising', v => v.rising && v.tier !== 'out'],
-  maybe:  ['🧪 Maybe', v => v.tier === 'test' || v.tier === 'close'],
-  ads:    ['📢 Ads', null],
-  saved:  ['⭐ Saved', v => !!saved[v.id]],
-  all:    ['📋 Everything', () => true]
-};
+function stats(f) {
+  const h = Math.max(0.25, hrsSince(f.postedAt || f.foundAt));
+  const first = (f.history || [])[0];
+  return {
+    hours: h,
+    likeRate: f.likes / Math.max(1, f.views),
+    commentRate: f.comments / Math.max(1, f.views),
+    vph: f.views / h,
+    grew: first && first.views && f.views > first.views ? f.views - first.views : 0,
+    isNew: hrsSince(f.foundAt) < 6,
+    justUp: f.upgradedAt && hrsSince(f.upgradedAt) < 12
+  };
+}
+const emojiFor = n => EMOJI[String(n || '').toLowerCase()] || '📦';
+
+// ---------- schedule (Eastern) ----------
+const NY = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+function nyParts(d) { const p = Object.fromEntries(NY.formatToParts(d).map(x => [x.type, x.value])); return { wd: p.weekday, hm: `${p.hour}:${p.minute}` }; }
+const isWeekend = wd => wd === 'Sat' || wd === 'Sun';
+function slotsFor(wd) { const S = D.schedule || {}; return (isWeekend(wd) ? S.weekend : S.weekday) || []; }
+function huntState() {
+  const now = Date.now(), step = 15 * 6e4, len = (D.schedule?.minutes || 30) * 6e4;
+  for (let t = Math.floor(now / step) * step - len; t < now + 8 * 864e5; t += step) {
+    const { wd, hm } = nyParts(new Date(t));
+    if (!slotsFor(wd).includes(hm)) continue;
+    if (t <= now && now < t + len) return { now: true, at: t, wd, hm };
+    if (t > now) return { now: false, at: t, wd, hm };
+  }
+  return null;
+}
+const clock = hm => { let [h, m] = hm.split(':').map(Number); const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return m ? `${h}:${String(m).padStart(2,'0')} ${ap}` : `${h} ${ap}`; };
+const inTime = ms => { const m = Math.round(ms / 6e4); return m < 60 ? `${m}m` : `${Math.floor(m/60)}h ${m%60}m`; };
 
 // ---------- load ----------
 async function load() {
-  try {
-    D = await fetch('/api/data').then(r => r.json());
-  } catch { $('#grid').innerHTML = '<div class="empty"><b>Couldn’t load data</b>Refresh the page.</div>'; return; }
-  for (const v of D.videos) if (saved[v.id]) saved[v.id] = v;   // refresh saved snapshots
-  store.set('br_saved', saved);
-  if (!view) {
-    const c = k => D.videos.filter(VIEWS[k][1]).length;
-    view = c('banger') ? 'banger' : c('rising') ? 'rising' : c('maybe') ? 'maybe' : 'all';
-  }
-  const niches = [...new Set(D.videos.map(v => v.niche?.[0]).filter(Boolean))].sort();
+  try { D = await fetch('/api/finds' + (DEMO ? '?demo' : '')).then(r => r.json()); }
+  catch { $('#grid').innerHTML = '<div class="empty"><b>Couldn’t load finds</b>Check your connection and refresh.</div>'; return; }
+  const niches = [...new Set(D.finds.map(f => f.niche).filter(Boolean))].sort();
   const cur = $('#fNiche').value;
   $('#fNiche').innerHTML = '<option value="all">All niches</option>' + niches.map(n => `<option ${n===cur?'selected':''}>${esc(n)}</option>`).join('');
-  header(); render();
-  clearTimeout(poll);
-  if (D.status.scanning) poll = setTimeout(load, 15000);
+  topBar(); render(); lower();
 }
 
-function header() {
-  const st = D.status || {}, s = st.stats || {};
-  $('#statusPill').innerHTML = st.scanning ? `<span class="dot"></span>Scanning… started ${sinceIso(st.scanStartedAt)}`
-    : st.lastScanAt ? `<span class="dot"></span>Last scan ${sinceIso(st.lastScanAt)}` : `<span class="dot off"></span>No scan yet`;
-  $('#scanBtn').disabled = !!st.scanning;
-  $('#scanBtn').textContent = st.scanning ? 'Scanning…' : '⟳ Scan now';
+function topBar() {
+  const hs = huntState(), last = D.hunts[0];
+  const lastH = last ? hrsSince(last.endedAt || last.startedAt) : null;
+  let pill;
+  if (hs && hs.now) pill = `<span class="dot"></span><b>Hunting now</b><span class="long">· ends ${clock(nyParts(new Date(hs.at + (D.schedule.minutes||30)*6e4)).hm)}</span>`;
+  else if (hs) pill = `<span class="dot wait"></span>Next hunt <b>${clock(hs.hm)}</b><span class="long">· in ${inTime(hs.at - Date.now())}</span>`;
+  else pill = `<span class="dot off"></span>No schedule`;
+  $('#hunter').innerHTML = pill;
 
   const notes = [];
-  if (!st.connected) notes.push(['err', 'Apify isn’t connected. Add APIFY_TOKEN in Railway.']);
-  if (st.error) {
-    if (/monthly usage|Free plan|Apify 40[23]/i.test(st.error)) notes.push(['err', '⚠️ <b>Apify’s free monthly credit is used up</b>, so scans can’t pull new videos. Upgrade your Apify plan (apify.com → Billing) or wait for the free reset (Dec 16). Everything else on the site still works.']);
-    else notes.push(['err', '⚠️ ' + esc(st.error)]);
+  if (DEMO) notes.push(['info', '👀 <b>Demo mode:</b> these are made-up examples so you can see the layout. <a href="/">Back to real finds</a>']);
+  else {
+    if (!D.server.writesEnabled) notes.push(['warn', '🔑 <b>Hunter not connected yet.</b> Add a <b>HUNT_KEY</b> variable in Railway so Claude can send finds here.']);
+    if (!D.server.onVolume) notes.push(['warn', '💾 <b>Finds will reset on each deploy.</b> In Railway, add a Volume to this service mounted at <b>/data</b> so finds are kept.']);
+    if (last && lastH > 26) notes.push(['warn', `😴 No hunt in ${Math.round(lastH)} hours. Check the laptop: is it on, Chrome open, Instagram logged in?`]);
   }
-  if (st.scanning) notes.push(['info', '📡 Scanning Instagram' + (D.settings?.sources?.facebookAds ? ' + Facebook ads' : '') + '… takes 3–10 minutes. This page updates by itself.']);
-  if (!st.lastScanAt && !st.scanning) notes.push(['info', 'No results yet with the new Instagram-first setup. Tap <b>Scan now</b> to run the first scan.']);
   $('#notices').innerHTML = notes.map(([c, m]) => `<div class="notice ${c}">${m}</div>`).join('');
 
-  const tiers = k => D.videos.filter(v => v.tier === k).length;
-  $('#strip').innerHTML = [
-    ['📸 ' + fmt(s.instagram ?? 0), 'Instagram reels found'],
-    ['📢 ' + fmt(s.adProducts ?? 0), 'Product ads (FB/IG)'],
-    ['🛍️ ' + fmt(s.products ?? 0), 'Real products'],
-    ['🔥 ' + tiers('banger'), 'Bangers'],
-    ['🧪 ' + tiers('test'), 'Worth testing'],
-    ['🤖 ' + fmt(s.deepChecked ?? 0), 'Deep-checked by Claude'],
-    ...(st.nextScanAt ? [['⏰ ' + nextIn(st.nextScanAt), 'Next auto-scan']] : [])
-  ].map(([b, t]) => `<div class="st"><b>${b}</b><span>${t}</span></div>`).join('');
+  const F = D.finds, today = F.filter(f => hrsSince(f.foundAt) < 24);
+  $('#tiles').innerHTML = [
+    ['hot', '🔥', F.filter(f => f.label === 'banger').length, 'Bangers'],
+    ['rise', '📈', F.filter(f => f.label === 'rising').length, 'Rising now'],
+    ['', '🆕', today.length, 'Found last 24h'],
+    ['', '⬆️', F.filter(f => f.upgradedAt && hrsSince(f.upgradedAt) < 24).length, 'Rising → Banger (24h)']
+  ].map(([c, e, n, t]) => `<div class="tile ${c}"><em>${e}</em><b>${n}</b><span>${t}</span></div>`).join('');
 }
-const nextIn = iso => { const h = (new Date(iso) - Date.now()) / 36e5; return h <= 0 ? 'soon' : h < 1 ? Math.round(h*60)+'m' : Math.round(h)+'h'; };
 
-// ---------- render ----------
+const VIEWS = {
+  all: ['All', f => f.label !== 'cooled'],
+  banger: ['🔥 Bangers', f => f.label === 'banger'],
+  rising: ['📈 Rising', f => f.label === 'rising'],
+  saved: ['⭐ Saved', f => !!saved[f.id]],
+  cooled: ['🧊 Cooled off', f => f.label === 'cooled']
+};
+
 function render() {
-  $('#tabs').innerHTML = Object.entries(VIEWS).filter(([k]) => k !== 'ads' || D.settings?.sources?.facebookAds || D.ads.length).map(([k, [label, f]]) => {
-    const n = k === 'ads' ? D.ads.length : D.videos.filter(f).length;
-    return `<button class="tab ${view===k?'on':''}" data-v="${k}">${label}<i>${n}</i></button>`;
-  }).join('');
-  $('#filters').style.display = view === 'ads' ? 'none' : '';
-  if (view === 'ads') return renderAds();
-
-  const q = $('#q').value.trim().toLowerCase(), plat = $('#fPlat').value, niche = $('#fNiche').value, maxH = +$('#fAge').value;
-  let list = D.videos.filter(VIEWS[view][1]).filter(v =>
-    (plat === 'all' || v.platform === plat) && (niche === 'all' || v.niche?.[0] === niche) && v.stats.hours <= maxH &&
-    (!q || [v.product, v.caption, v.handle, v.niche?.join(' '), v.query, v.audience?.who].join(' ').toLowerCase().includes(q)));
-  const by = { score:(a,b)=>b.score-a.score, vph:(a,b)=>b.stats.viewsPerHour-a.stats.viewsPerHour, views:(a,b)=>b.views-a.views,
-    comments:(a,b)=>b.comments-a.comments, intent:(a,b)=>(b.comments_breakdown.buyIntent??-1)-(a.comments_breakdown.buyIntent??-1), new:(a,b)=>a.stats.hours-b.stats.hours }[$('#fSort').value];
+  $('#tabs').innerHTML = Object.entries(VIEWS).map(([k, [label, fn]]) =>
+    `<button class="tab ${view===k?'on':''}" data-v="${k}">${label}<i>${D.finds.filter(fn).length}</i></button>`).join('');
+  const q = $('#q').value.trim().toLowerCase(), niche = $('#fNiche').value, sort = $('#fSort').value;
+  let list = D.finds.filter(VIEWS[view][1]).filter(f => (niche === 'all' || f.niche === niche) &&
+    (!q || [f.product, f.niche, f.audience, f.hook, f.handle, f.caption, f.query].join(' ').toLowerCase().includes(q)));
+  const S = new Map(list.map(f => [f.id, stats(f)]));
+  const by = {
+    found: (a, b) => new Date(b.foundAt) - new Date(a.foundAt),
+    score: (a, b) => b.score - a.score,
+    vph: (a, b) => S.get(b.id).vph - S.get(a.id).vph,
+    views: (a, b) => b.views - a.views,
+    comments: (a, b) => b.comments - a.comments,
+    posted: (a, b) => S.get(a.id).hours - S.get(b.id).hours
+  }[sort];
   list.sort(by);
-
-  const S = D.settings || {};
-  $('#hint').innerHTML = {
-    banger: `Passed every rule <b>and</b> scored ${S.bangerScore}%+. Rules: posted ≤ ${S.maxAgeDays}d, ${fmt(S.minViews)}+ views, ${S.minComments}+ comments, ${S.minLikeRatePct}%+ like rate, real product, sold to the US, real-looking numbers, not saturated.`,
-    rising: 'Climbing fast right now: 5K+ new views per hour since the last scan, or a brand-new reel taking off. Catch these before they peak.',
-    maybe: 'Almost there: passed every rule but scored lower, or missed just one rule (the red line says which).',
-    saved: 'Products you starred (saved on this device).',
-    all: 'Every product reel from the latest scan, best first.'
-  }[view] + ` Showing <b>${list.length}</b>.`;
-
-  $('#grid').innerHTML = list.length ? list.map(card).join('') : emptyState();
+  $('#grid').innerHTML = list.length ? list.map(f => card(f, S.get(f.id))).join('') : emptyState();
 }
 
 function emptyState() {
-  const m = {
-    banger: ['No bangers in this scan yet', D.videos.some(v => v.rising) ? 'Check <b>🚀 Rising</b> and <b>🧪 Maybe</b>.' : 'Check <b>🧪 Maybe</b>, run a scan, or adjust the rules in ⚙️ Settings.'],
-    rising: ['Nothing rising yet', 'Growth shows up after two scans of the same reel. Check back after the next scan.'],
-    maybe: ['Nothing here right now', 'Check the other tabs or run a new scan.'],
-    saved: ['No saved products yet', 'Tap ☆ on any product to save it here.'],
-    all: ['No products yet', 'Tap <b>Scan now</b> to search Instagram.']
-  }[view];
-  return `<div class="empty"><b>${m[0]}</b>${m[1]}</div>`;
+  if (!D.finds.length && !DEMO) return `<div class="empty"><div class="big">📡</div><b>No finds yet</b>Once the hunting laptop is set up, bangers and rising videos show up here automatically.<br><br><a class="btn" href="/?demo">👀 Preview with example finds</a></div>`;
+  const m = { banger: 'No bangers right now. Check 📈 Rising.', rising: 'Nothing rising right now.', saved: 'Tap ☆ on any find to save it here.', cooled: 'Nothing has cooled off.', all: 'Nothing matches your search.' }[view];
+  return `<div class="empty"><b>Nothing here</b>${m}</div>`;
 }
 
-function thumbHtml(src, emoji) {
-  return `<div class="ph">${emoji}</div>` + (src ? `<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : '');
+function thumb(f) {
+  const ph = `<div class="ph">${emojiFor(f.niche)}</div>`;
+  return f.thumb ? `${ph}<img src="${esc(f.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ph;
 }
 
-function card(v) {
-  const [tt, tc] = TIERS[v.tier]; const cb = v.comments_breakdown || {}; const s = v.stats;
-  const emoji = NICHE_EMOJI[v.niche?.[0]] || '📦';
-  const usChip = cb.usShare == null ? `<span class="chip">🇺🇸 US ?</span>` : `<span class="chip ${cb.usShare*100 >= D.settings.minUsPct ? 'b' : 'r'}">🇺🇸 ${pct(cb.usShare,0)} US</span>`;
-  const comp = s.competitors;
-  const satChip = `<span class="chip ${comp === 0 ? 'g' : comp <= D.settings.maxCopycats ? 'y' : 'r'}">${comp === 0 ? '🟢 Untapped' : comp <= D.settings.maxCopycats ? '🟡 ' + comp + ' competing' : '🔴 Saturated'}</span>`;
-  const intent = cb.buyIntent;
-  return `<article class="card ${v.tier==='banger'?'banger':''}">
-    <div class="thumb">${thumbHtml(v.thumb, emoji)}
-      <span class="plat ${v.platform}">${v.platform === 'instagram' ? '📸 Instagram' : '🎵 TikTok'}</span>
-      <span class="age">🕒 ${ago(s.hours)}</span>
-      <div class="ring" style="--p:${v.score};--c:${tc}"><b>${v.score}</b></div>
+function card(f, s) {
+  const [, color] = LABEL[f.label] || LABEL.rising;
+  const extra = s.justUp ? '<span class="badge b-up">⬆️ JUST UPGRADED</span>' : s.isNew ? '<span class="badge b-new">NEW</span>' : '';
+  return `<article class="card ${f.label}" data-id="${esc(f.id)}">
+    <div class="thumb">${thumb(f)}
+      <span class="badge b-label ${f.label}">${LABEL[f.label]?.[0] || ''}</span>${extra}
+      <span class="badge b-age">⏱ ${ago(s.hours)}</span>
+      <div class="over"><div class="pn">${esc(f.product)}</div>
+        <div class="ring" style="--p:${f.score};--c:${color}"><b>${f.score}<small>%</small></b></div></div>
     </div>
     <div class="cbody">
-      <div class="tier" style="color:${tc}">${tt}</div>
-      <div class="pname">${esc(v.product)}</div>
-      <div class="sub">@${esc(v.handle)}${v.query ? ` · found via “${esc(v.query)}”` : ''}</div>
-      ${v.fails.length ? `<div class="why">✗ ${v.fails.map(esc).join(' · ')}</div>` : ''}
+      <div class="chips">${f.niche ? `<span class="chip">${emojiFor(f.niche)} ${esc(f.niche)}</span>` : ''}${f.audience ? `<span class="chip">🎯 ${esc(f.audience.split(',')[0])}</span>` : ''}<span class="chip">📸 ${esc(f.platform)}</span></div>
       <div class="nums">
-        <div class="num"><b>${fmt(v.views)}</b><span>views</span></div>
-        <div class="num"><b>${fmt(v.likes)}</b><span>${pct(s.likeRate)} likes</span></div>
-        <div class="num"><b>${fmt(v.comments)}</b><span>${pct(s.commentRate,2)} com.</span></div>
-        <div class="num"><b>${fmt(s.viewsPerHour)}</b><span>views/hr</span></div>
+        <div><b>${fmt(f.views)}</b><span>views</span></div>
+        <div><b>${fmt(f.likes)}</b><span>likes</span></div>
+        <div><b>${fmt(f.comments)}</b><span>comments</span></div>
+        <div><b>${fmt(s.vph)}</b><span>views/hr</span></div>
       </div>
-      ${v.growth ? `<div class="sub" style="color:${s.growthPerHour >= 5000 ? 'var(--good)' : 'var(--dim)'}">📈 <b>+${fmt(v.growth.viewsPerDay)}</b> views/day since ${sinceIso(v.growth.prevAt)}${v.rising ? ' · 🚀 rising' : ''}</div>` : v.rising ? `<div class="sub" style="color:var(--good)">🚀 Brand new and taking off</div>` : ''}
-      <div class="sub">🛒 Buy intent <b style="color:var(--text)">${intent == null ? 'not read' : pct(intent,0)}</b>${cb.sampleSize ? ` <span style="color:var(--faint)">· ${cb.sampleSize} comments read</span>` : ''}</div>
-      ${intent == null ? '' : `<div class="bar"><i style="width:${intent*100}%;background:var(--good)"></i><i style="width:${(cb.hype||0)*100}%;background:var(--blue)"></i><i style="width:${(cb.redFlag||0)*100}%;background:var(--bad)"></i><i style="width:${(cb.bait||0)*100}%;background:#8a63ff"></i></div>`}
-      <div class="chips">
-        <span class="chip">${emoji} ${esc((v.niche||[]).join(' › ') || 'General')}</span>${usChip}${satChip}
-        ${v.price ? `<span class="chip g">💰 ${pct(s.margin,0)} margin</span>` : ''}
-        ${v.usStore ? `<span class="chip b">🇺🇸 US store</span>` : ''}
-        ${cb.linkRequests ? `<span class="chip g">🙋 ${pct(cb.linkRequests,0)} asked for the link</span>` : v.captionBait ? `<span class="chip">💬 “Comment ${esc(v.captionBait)}” for link</span>` : ''}
-      </div>
-      <div class="cacts">
-        <a class="btn sm" href="${esc(v.url)}" target="_blank" rel="noopener">▶ Watch</a>
-        <button class="btn sm" data-open="${esc(v.id)}">Details</button>
-        <button class="btn sm star ${saved[v.id]?'on':''}" data-star="${esc(v.id)}" style="flex:0 0 auto">${saved[v.id]?'★':'☆'}</button>
+      ${f.hook ? `<div class="hook">Hook: <b>${esc(f.hook)}</b></div>` : ''}
+      <div class="cfoot">
+        <div class="by">${f.handle ? '@' + esc(f.handle) + ' · ' : ''}found by ${esc(f.burner || 'Claude')}</div>
+        <button class="star ${saved[f.id] ? 'on' : ''}" data-star="${esc(f.id)}" title="Save">${saved[f.id] ? '★' : '☆'}</button>
+        <a class="btn primary" href="${esc(f.url)}" target="_blank" rel="noopener" data-stop>▶ Video</a>
       </div>
     </div>
   </article>`;
 }
 
-function renderAds() {
-  $('#hint').innerHTML = `Product ads that <b>started in the last ${D.settings?.maxAgeDays ?? 7} days</b> in the US (Facebook + Instagram), from the Meta Ad Library. Stores running several ads at once are scaling. Showing <b>${D.ads.length}</b>.`;
-  $('#grid').innerHTML = D.ads.length ? D.ads.map(a => {
-    const days = Math.max(0, Math.round((Date.now() - new Date(a.startedAt)) / 864e5));
-    return `<article class="card">
-      <div class="thumb">${thumbHtml(a.thumb, '📢')}<span class="plat" style="background:#1877f2">📢 Ad</span><span class="age">Running ${days}d</span></div>
-      <div class="cbody">
-        <div class="pname" style="padding-right:0">${esc(a.product || a.title || 'Product ad')}</div>
-        <div class="sub">by <b style="color:var(--text)">${esc(a.pageName)}</b></div>
-        <div class="chips">
-          <span class="chip ${a.pageAdCount >= 3 ? 'g' : ''}">${a.pageAdCount} ad${a.pageAdCount>1?'s':''} from this store</span>
-          ${(a.platforms||[]).map(p => `<span class="chip">${esc(p.toLowerCase())}</span>`).join('')}
-        </div>
-        ${a.text ? `<div class="sub" style="color:#cdd3e0">${esc(a.text.slice(0, 180))}${a.text.length > 180 ? '…' : ''}</div>` : ''}
-        <div class="cacts">
-          ${a.adUrl ? `<a class="btn sm" href="${esc(a.adUrl)}" target="_blank" rel="noopener">▶ See ad</a>` : ''}
-          ${a.linkUrl ? `<a class="btn sm" href="${esc(a.linkUrl)}" target="_blank" rel="noopener">🛒 Their store</a>` : ''}
-        </div>
-      </div></article>`;
-  }).join('') : `<div class="empty"><b>No product ads yet</b>${D.settings?.sources?.facebookAds ? 'Run a scan to check the Meta Ad Library.' : 'Facebook ads are off. Turn them on in ⚙️ Settings.'}</div>`;
+function lower() {
+  $('#hunts').innerHTML = D.hunts.length ? D.hunts.slice(0, 8).map(h => {
+    const d = new Date(h.startedAt);
+    const day = d.toLocaleDateString('en-US', { timeZone: 'America/New_York', weekday: 'short' });
+    const t = d.toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' });
+    return `<div class="hunt"><div class="when"><b>${t}</b>${day}</div><div class="what">
+      <b>${h.found}</b> found · ${h.upgraded ? `<b>${h.upgraded}</b> upgraded · ` : ''}${fmt(h.checked)} checked · ${h.liked} liked<br>${esc((h.burners || []).join(' → ') || '')}${h.notes ? ' · ' + esc(h.notes) : ''}</div></div>`;
+  }).join('') : '<div class="muted" style="margin:0">No hunts yet. They’ll be logged here.</div>';
+
+  const hs = huntState(), todayWd = nyParts(new Date()).wd;
+  const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  $('#sched').innerHTML = `<div class="sched">${days.map(d => `<div class="d ${d===todayWd?'today':''}">${d}</div>` + slotsFor(d).map(hm => {
+    const cls = hs && hs.wd === d && hs.hm === hm ? (hs.now ? 'now' : 'next') : '';
+    return `<div class="s ${cls}">${clock(hm).replace(':00','')}</div>`;
+  }).join('')).join('')}</div>`;
 }
 
-// ---------- details drawer ----------
+// ---------- details ----------
 function openDetails(id) {
-  const v = D.videos.find(x => x.id === id) || saved[id]; if (!v) return;
-  const [tt, tc] = TIERS[v.tier] || TIERS.out; const cb = v.comments_breakdown || {}; const s = v.stats || {};
-  const q = encodeURIComponent(v.product || '');
-  const ruleRow = r => `<div class="rule"><span>${r.ok === true ? '✅' : r.ok === false ? '❌' : '❔'} ${esc(r.label)}</span><span>${esc(r.value)}</span></div>`;
-  const parts = Object.entries(v.parts || {}).map(([k, x]) => `<div><span>${PARTS[k]||k}</span><span class="pb"><i style="width:${Math.round(x*100)}%"></i></span><span>${Math.round(x*(D.weights[k]||0))}/${D.weights[k]||0}</span></div>`).join('');
-  const ai = v.ai;
+  const f = D.finds.find(x => x.id === id); if (!f) return;
+  const s = stats(f), [lab, color] = LABEL[f.label] || LABEL.rising;
+  const hist = (f.history || []).slice().reverse();
   $('#drawer').innerHTML = `
-    <div class="dhead">
-      <div class="ring" style="--p:${v.score};--c:${tc};box-shadow:none"><b>${v.score}</b></div>
-      <div class="grow"><div class="tier" style="color:${tc}">${tt}</div><div style="font-weight:700;font-size:16px">${esc(v.product)}</div></div>
-      <button class="icon-btn" data-closedrawer>✕</button>
-    </div>
+    <div class="dhead"><div class="ring" style="--p:${f.score};--c:${color}"><b>${f.score}<small>%</small></b></div>
+      <div class="grow"><div style="font-size:11px;font-weight:800;letter-spacing:.6px;color:${color}">${lab}</div><b style="font-size:16px">${esc(f.product)}</b></div>
+      <button class="x" data-close>✕</button></div>
     <div class="dbody">
-      <div class="links">
-        <a class="btn sm primary" href="${esc(v.url)}" target="_blank" rel="noopener">▶ Watch the reel</a>
-        <a class="btn sm" href="https://www.aliexpress.us/w/wholesale-${q}.html" target="_blank" rel="noopener">🔎 AliExpress</a>
-        <a class="btn sm" href="https://www.amazon.com/s?k=${q}" target="_blank" rel="noopener">🔎 Amazon</a>
-        <a class="btn sm" href="https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=${q}&search_type=keyword_unordered" target="_blank" rel="noopener">📢 Ad Library</a>
-        <button class="btn sm star ${saved[v.id]?'on':''}" data-star="${esc(v.id)}">${saved[v.id]?'★ Saved':'☆ Save'}</button>
-      </div>
-      ${ai?.verdict ? `<div class="sec"><h4>🤖 Claude’s verdict</h4><div class="verdict">${esc(ai.verdict)}</div>${ai.risks && !/^none/i.test(ai.risks) ? `<div class="why" style="margin-top:8px">⚠️ ${esc(ai.risks)}</div>` : ''}</div>` : `<div class="sec"><h4>🤖 Claude</h4><div class="sub">Not deep-checked (only the top ${D.settings?.deepChecks ?? 15} reels per scan get comments read + a full breakdown).</div></div>`}
-      <div class="sec"><h4>Rules</h4><div class="rules">${(v.rules||[]).map(ruleRow).join('')}</div></div>
+      <div style="display:flex;gap:8px"><a class="btn primary" style="flex:1" href="${esc(f.url)}" target="_blank" rel="noopener">▶ Open video</a>
+        <button class="btn" data-star="${esc(f.id)}">${saved[f.id] ? '★ Saved' : '☆ Save'}</button></div>
       <div class="sec"><h4>Numbers</h4><div class="kv">
-        <span>Platform</span><span>${v.platform === 'instagram' ? '📸 Instagram Reel' : '🎵 TikTok'} · @${esc(v.handle)}</span>
-        <span>Posted</span><span>${new Date(v.postedAt).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})} (${ago(s.hours)})</span>
-        <span>Views</span><span>${(v.views||0).toLocaleString()} · ${fmt(s.viewsPerHour)}/hr</span>
-        <span>Likes</span><span>${(v.likes||0).toLocaleString()} (${pct(s.likeRate)})</span>
-        <span>Comments</span><span>${(v.comments||0).toLocaleString()} (${pct(s.commentRate,2)} of views · ${pct(s.commentsPerLike,0)} of likes)</span>
-        ${v.shares ? `<span>Shares</span><span>${v.shares.toLocaleString()}</span>` : ''}
-        ${v.growth ? `<span>Growth</span><span>+${fmt(v.growth.viewsPerDay)} views/day · +${fmt(v.growth.likesPerDay)} likes/day (since ${sinceIso(v.growth.prevAt)}: ${fmt(v.growth.prevViews)} → ${fmt(v.views)} views)</span>` : ''}
-        ${v.query ? `<span>Found via</span><span>“${esc(v.query)}”</span>` : ''}
+        <div><b>${fmt(f.views)}</b><span>views</span>${s.grew ? `<div class="g">+${fmt(s.grew)} since found</div>` : ''}</div>
+        <div><b>${fmt(f.likes)}</b><span>likes</span></div>
+        <div><b>${fmt(f.comments)}</b><span>comments</span></div>
+        <div><b>${pct(s.likeRate)}</b><span>like rate</span></div>
+        <div><b>${pct(s.commentRate, 2)}</b><span>comment rate</span></div>
+        <div><b>${fmt(s.vph)}</b><span>views / hour</span></div>
       </div></div>
-      <div class="sec"><h4>What the comments say</h4>
-        ${cb.buyIntent == null ? '<div class="sub">Comments weren’t read for this reel.</div>' : `
-        <div class="kv"><span>🛒 Want to buy</span><span>${pct(cb.buyIntent,0)}</span><span>❤️ Hype</span><span>${pct(cb.hype,0)}</span>
-        <span>🙋 Asked for link</span><span>${pct(cb.linkRequests,0)}</span><span>⚠️ Red flags</span><span>${pct(cb.redFlag,0)}</span><span>🎣 Spam/bait</span><span>${pct(cb.bait,0)}</span>
-        <span>🇺🇸 US</span><span>${cb.usShare == null ? '—' : pct(cb.usShare,0)}</span><span>Read</span><span>${cb.sampleSize} comments</span></div>
-        ${(cb.quotes||[]).length ? `<div style="display:grid;gap:6px;margin-top:10px">${cb.quotes.map(x => `<div class="q">“${esc(x)}”</div>`).join('')}</div>` : ''}`}
-      </div>
-      <div class="sec"><h4>Who buys it</h4><div class="kv">
-        <span>Niche</span><span>${esc((v.niche||[]).join(' › '))}</span>
-        <span>Buyer</span><span>${esc(v.audience?.who)}</span>
-        <span>Age / lean</span><span>${esc(v.audience?.age)} · ${esc(v.audience?.lean)}</span>
-        <span>Why</span><span>${esc(v.audience?.why)}</span>
-        <span>Season</span><span>${esc(v.seasonal)}</span>
-        <span>Price</span><span>${v.price ? `Cost ~$${v.price.costLow}–${v.price.costHigh} → sell $${v.price.sell} · <b>${pct(s.margin,0)} margin</b> <span style="color:var(--faint)">(Claude estimate)</span>` : '—'}</span>
+      ${f.why ? `<div class="sec"><h4>Why it’s a ${f.label === 'banger' ? 'banger' : f.label === 'rising' ? 'riser' : 'pass now'}</h4><p>${esc(f.why)}</p></div>` : ''}
+      <div class="sec"><h4>Details</h4><div class="hist">
+        <div>Posted <b>${ago(s.hours)}</b></div>
+        <div>Niche <b>${esc(f.niche || '—')}</b></div>
+        <div>Audience <b style="text-align:right;max-width:65%">${esc(f.audience || '—')}</b></div>
+        <div>Hook <b style="text-align:right;max-width:65%">${esc(f.hook || '—')}</b></div>
+        <div>Saturation <b style="text-align:right;max-width:65%">${esc(f.saturation || '—')}</b></div>
+        <div>US check <b style="text-align:right;max-width:65%">${esc(f.us || '—')}</b></div>
+        <div>Page <b>${f.handle ? '@' + esc(f.handle) : '—'}</b></div>
+        <div>Found by <b>${esc(f.burner || '—')} · ${ago(hrsSince(f.foundAt))}</b></div>
       </div></div>
-      <div class="sec"><h4>How the ${v.score}% was scored</h4><div class="parts">${parts}</div></div>
-      ${ai?.variants?.length ? `<div class="sec"><h4>✨ Variant ideas</h4><div style="display:grid;gap:7px">${ai.variants.map(x => `<div class="vi"><b>${esc(x.name)}</b><br><span>${esc(x.angle)}</span></div>`).join('')}</div></div>` : ''}
-      ${ai ? `<div class="sec"><h4>🎬 Content kit</h4><div style="display:grid;gap:7px">
-        ${(ai.hooks||[]).length ? `<div class="vi"><b>Hooks</b>${ai.hooks.map(h => `<div>• ${esc(h)}</div>`).join('')}</div>` : ''}
-        ${ai.videoIdea ? `<div class="vi"><b>Video idea</b><div>${esc(ai.videoIdea)}</div></div>` : ''}
-        ${ai.seedancePrompt ? `<div class="vi"><button class="copy" data-copy="${esc(ai.seedancePrompt)}">Copy</button><b>Seedance prompt</b><div class="mono">${esc(ai.seedancePrompt)}</div></div>` : ''}
-        ${ai.imagePrompt ? `<div class="vi"><button class="copy" data-copy="${esc(ai.imagePrompt)}">Copy</button><b>Image prompt</b><div class="mono">${esc(ai.imagePrompt)}</div></div>` : ''}
-      </div></div>` : ''}
-      ${v.caption ? `<div class="sec"><h4>Caption</h4><div class="sub" style="color:#cdd3e0">${esc(v.caption)}</div></div>` : ''}
+      ${f.variants?.length ? `<div class="sec"><h4>Variant ideas</h4><div class="vlist">${f.variants.map(v => `<div>💡 ${esc(v)}</div>`).join('')}</div></div>` : ''}
+      ${f.caption ? `<div class="sec"><h4>Caption</h4><p style="color:var(--dim)">${esc(f.caption)}</p></div>` : ''}
+      ${hist.length > 1 ? `<div class="sec"><h4>Growth checks</h4><div class="hist">${hist.map(h => `<div>${new Date(h.t).toLocaleString('en-US',{timeZone:'America/New_York',weekday:'short',hour:'numeric',minute:'2-digit'})}<b>${fmt(h.views)} views · ${fmt(h.likes)} likes · ${fmt(h.comments)} comments</b></div>`).join('')}</div></div>` : ''}
     </div>`;
   $('#drawer').classList.add('on'); $('#scrim').classList.add('on');
 }
 function closeDrawer() { $('#drawer').classList.remove('on'); $('#scrim').classList.remove('on'); }
 
-// ---------- settings ----------
-async function openSettings() {
-  $('#settingsModal').classList.add('on');
-  const r = await fetch('/api/settings').then(r => r.json());
-  const S = r.settings;
-  const sw = (id, on, title, sub) => `<div class="tog"><div>${title}<small>${sub}</small></div><label class="sw"><input type="checkbox" id="${id}" ${on?'checked':''}><span></span></label></div>`;
-  const f = (id, label, val, step = 1) => `<label class="f">${label}<input type="number" id="${id}" value="${val}" step="${step}"></label>`;
-  $('#settingsBody').innerHTML = `
-    <div><b>Where to look</b><div style="display:grid;gap:8px;margin-top:8px">
-      ${sw('sIg', S.sources.instagram, '📸 Instagram Reels', 'Main source: keyword search for fresh reels')}
-      ${sw('sFb', S.sources.facebookAds, '📢 Facebook + Instagram ads', 'New US product ads from the Meta Ad Library')}
-      ${sw('sTt', S.sources.tiktok, '🎵 TikTok', 'Optional, small sample')}
-      ${sw('sStrict', S.usStrict, '🇺🇸 Strict US', 'Off: a US store or English caption counts as US. On: needs the min % of US comments too (viral reels get lots of foreign comments).')}
-      ${sw('sFree', S.apifyFreePlan, '🆓 Apify free plan mode', 'Searches 1 keyword per run so each returns 3 full reels. Turn off after upgrading Apify.')}
-    </div></div>
-    <div><b>Rules a reel must pass</b><div class="fgrid" style="margin-top:8px">
-      ${f('sAge','Posted within (days)',S.maxAgeDays)}${f('sViews','Min views',S.minViews,1000)}${f('sCom','Min comments',S.minComments,10)}
-      ${f('sLike','Min like rate %',S.minLikeRatePct,0.1)}${f('sUs','Min US audience %',S.minUsPct,5)}${f('sSat','Max competitors',S.maxCopycats)}
-      ${f('sBang','Banger % needed',S.bangerScore,5)}
-    </div></div>
-    <div><b>Instagram search keywords</b> <span class="cost">one per line: hook phrases, “___ this is for you”, niches</span>
-      <textarea id="sKw" rows="9" style="margin-top:8px">${esc(S.keywords.join('\n'))}</textarea></div>
-    <div><b>Ad search words</b> <span class="cost">one per line (short words work best)</span>
-      <textarea id="sAdKw" rows="3" style="margin-top:8px">${esc(S.adKeywords.join('\n'))}</textarea></div>
-    <div><b>How much to pull</b><div class="fgrid" style="margin-top:8px">
-      ${f('sPer','Reels per keyword',S.perKeyword)}${f('sDeep','Deep checks (comments + Claude)',S.deepChecks)}${f('sAds','Ads per word',S.adsPerKeyword)}
-      ${f('sTtK','TikTok keywords',S.tiktokKeywords)}${f('sTtP','TikToks per keyword',S.tiktokPerKeyword)}${f('sEvery','Auto-scan every (hours)',S.scanEveryHours)}
-    </div><div class="cost" id="costEst" style="margin-top:8px"></div></div>
-    ${r.pinRequired ? `<label class="f">Admin PIN<input type="password" id="sPin" value="${esc(pin)}"></label>` : `<div class="cost">💡 Tip: add an <b>ADMIN_PIN</b> variable in Railway so only you can change settings or start scans.</div>`}
-    <div style="display:flex;gap:8px;justify-content:flex-end">
-      <button class="btn" id="sReset">Reset to defaults</button><button class="btn primary" id="sSave">Save settings</button>
-    </div>`;
-  const est = () => {
-    const kw = $('#sKw').value.split('\n').filter(x => x.trim()).length, ak = $('#sAdKw').value.split('\n').filter(x => x.trim()).length;
-    const ig = $('#sIg').checked ? kw * ($('#sFree').checked ? 3 : +$('#sPer').value) * 0.0015 : 0;
-    const ads = $('#sFb').checked ? ak * +$('#sAds').value * 0.0058 : 0;
-    const deep = +$('#sDeep').value * 30 * 0.0026;
-    const tt = $('#sTt').checked ? +$('#sTtK').value * +$('#sTtP').value * 0.008 : 0;
-    $('#costEst').innerHTML = `💵 Max Apify cost per scan ≈ <b>$${(ig + ads + deep + tt).toFixed(2)}</b> (Instagram only charges for reels that match your rules, so it’s usually less). Plus a few cents of Claude.`;
-  };
-  $('#settingsBody').addEventListener('input', est); est();
-  $('#sReset').onclick = () => { save(r.defaults); };
-  $('#sSave').onclick = () => save({
-    sources: { instagram: $('#sIg').checked, facebookAds: $('#sFb').checked, tiktok: $('#sTt').checked }, apifyFreePlan: $('#sFree').checked, usStrict: $('#sStrict').checked,
-    maxAgeDays: +$('#sAge').value, minViews: +$('#sViews').value, minComments: +$('#sCom').value, minLikeRatePct: +$('#sLike').value,
-    minUsPct: +$('#sUs').value, maxCopycats: +$('#sSat').value, bangerScore: +$('#sBang').value,
-    keywords: $('#sKw').value.split('\n'), adKeywords: $('#sAdKw').value.split('\n'),
-    perKeyword: +$('#sPer').value, deepChecks: +$('#sDeep').value, adsPerKeyword: +$('#sAds').value,
-    tiktokKeywords: +$('#sTtK').value, tiktokPerKeyword: +$('#sTtP').value, scanEveryHours: +$('#sEvery').value
-  });
-  async function save(settings) {
-    if ($('#sPin')) { pin = $('#sPin').value; store.set('br_pin', pin); }
-    const res = await fetch('/api/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ settings, pin }) }).then(r => r.json());
-    if (!res.ok) return toast(res.message || 'Could not save');
-    toast('✅ Settings saved. Rules apply now; new keywords apply on the next scan.');
-    $('#settingsModal').classList.remove('on'); load();
-  }
+function toggleSave(id) {
+  const f = D.finds.find(x => x.id === id); if (!f) return;
+  if (saved[id]) { delete saved[id]; toast('Removed from saved'); } else { saved[id] = true; toast('⭐ Saved'); }
+  ls.set('br_saved3', saved); render();
+  if ($('#drawer').classList.contains('on')) openDetails(id);
 }
 
 // ---------- events ----------
-document.addEventListener('click', async e => {
+document.addEventListener('click', e => {
   const t = e.target;
-  const tab = t.closest('[data-v]'); if (tab) { view = tab.dataset.v; render(); return; }
-  const op = t.closest('[data-open]'); if (op) { openDetails(op.dataset.open); return; }
-  const st = t.closest('[data-star]'); if (st) {
-    const id = st.dataset.star, v = D.videos.find(x => x.id === id) || saved[id];
-    if (saved[id]) delete saved[id]; else if (v) saved[id] = v;
-    store.set('br_saved', saved); render();
-    if ($('#drawer').classList.contains('on')) openDetails(id);
-    toast(saved[id] ? '⭐ Saved' : 'Removed from saved'); return;
-  }
-  const cp = t.closest('[data-copy]'); if (cp) { navigator.clipboard?.writeText(cp.dataset.copy).then(() => toast('📋 Copied')); return; }
-  if (t.closest('[data-closedrawer]') || t === $('#scrim')) return closeDrawer();
-  if (t.closest('[data-close]') || t === $('#settingsModal')) return $('#settingsModal').classList.remove('on');
+  const tab = t.closest('[data-v]'); if (tab) { view = tab.dataset.v; return render(); }
+  const st = t.closest('[data-star]'); if (st) { e.stopPropagation(); return toggleSave(st.dataset.star); }
+  if (t.closest('[data-stop]')) return;
+  if (t.closest('[data-close]') || t.id === 'scrim') return closeDrawer();
+  const c = t.closest('.card'); if (c) openDetails(c.dataset.id);
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeDrawer(); $('#settingsModal').classList.remove('on'); } });
-['#q', '#fPlat', '#fNiche', '#fAge', '#fSort'].forEach(s => $(s).addEventListener('input', render));
-$('#settingsBtn').onclick = openSettings;
-$('#scanBtn').onclick = async () => {
-  if (D.status.pinRequired && !pin) { pin = prompt('Admin PIN') || ''; store.set('br_pin', pin); }
-  $('#scanBtn').disabled = true;
-  const r = await fetch('/api/scan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin }) }).then(r => r.json()).catch(() => ({ message: 'Could not start the scan' }));
-  toast(r.message || (r.ok ? 'Scan started' : 'Could not start'));
-  if (!r.ok && /PIN/.test(r.message || '')) { pin = ''; store.set('br_pin', ''); }
-  load();
-};
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+['q', 'fNiche', 'fSort'].forEach(id => $('#' + id).addEventListener('input', render));
+
 load();
+setInterval(load, 60000);
+setInterval(topBar, 30000);
 </script>
 </body>
 </html>

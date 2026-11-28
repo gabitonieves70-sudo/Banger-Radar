@@ -1,57 +1,107 @@
-// Banger Radar server v2 - zero dependencies, runs on Railway with `npm start`.
+// Banger Radar v3 - no Apify, no API keys to pay for.
+// Claude hunts Instagram on the burner laptop and sends finds here.
+// Zero dependencies: runs on Railway with `npm start`.
+
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
-const { analyze, WEIGHTS } = require('./score');
-const { scan } = require('./scan');
-const { kvGet, kvSet } = require('./apify');
-const { getSettings, saveSettings, DEFAULTS } = require('./settings');
+const store = require('./store');
+const { demoFinds, demoHunts } = require('./demo');
 
 const PORT = process.env.PORT || 3000;
+const HUNT_KEY = process.env.HUNT_KEY || '';
 const INDEX = path.join(__dirname, 'index.html');
-const MANUAL_COOLDOWN_MIN = 20;
-const PIN = process.env.ADMIN_PIN || '';
 
-const state = { scanning: false, startedAt: null, last: null, lastError: null, lastManualAt: 0 };
+// Hunt schedule (Eastern time). 30 minutes each, every day.
+const SCHEDULE = {
+  timezone: 'America/New_York',
+  minutes: 30,
+  weekday: ['07:00', '11:00', '15:00', '19:00', '23:00'],
+  weekend: ['09:00', '13:00', '16:00', '19:00', '23:00']
+};
 
-async function runScan(reason) {
-  if (state.scanning || !process.env.APIFY_TOKEN) return;
-  state.scanning = true; state.startedAt = Date.now(); state.lastError = null;
-  console.log(`[scan] starting (${reason})`);
-  try {
-    const result = await scan();
-    if (result.errors.length) state.lastError = result.errors.join(' | ');
-    if (!result.records.length && !result.ads.length && state.last?.records?.length) {
-      state.lastError = 'This scan found nothing new' + (state.lastError ? ': ' + state.lastError : '') + ' - still showing the previous results.';
-      return;
-    }
-    state.last = result;
-    kvSet('latest', result).catch(e => console.error('[scan] save failed', e.message));
-    console.log(`[scan] done`, result.stats, result.errors);
-  } catch (e) {
-    state.lastError = e.message;
-    console.error('[scan] failed', e);
-  } finally {
-    state.scanning = false;
-  }
+const LABELS = ['banger', 'rising', 'cooled'];
+const BURNERS = ['burner 1', 'burner 2', 'burner 3'];
+const HOUR = 36e5, DAY = 24 * HOUR;
+
+store.load();
+
+// ---------- helpers ----------
+const num = v => { const n = Number(String(v ?? '').replace(/[, ]/g, '')); return isFinite(n) && n >= 0 ? Math.round(n) : 0; };
+const str = (v, max = 500) => (v == null ? '' : String(v)).trim().slice(0, max);
+const list = (v, max = 6) => (Array.isArray(v) ? v : v ? String(v).split(/\n|;/) : []).map(x => str(x, 200)).filter(Boolean).slice(0, max);
+const iso = v => { const t = new Date(v).getTime(); return isFinite(t) ? new Date(t).toISOString() : null; };
+const shortcode = u => (String(u || '').match(/\/(?:p|reel|reels|tv)\/([\w-]+)/) || [])[1] || null;
+
+function idFor(f) {
+  if (f.id) return str(f.id, 80);
+  const code = shortcode(f.url);
+  if (code) return 'ig_' + code;
+  return 'x_' + Buffer.from(str(f.url, 300)).toString('base64url').slice(0, 40);
 }
 
-async function maybeAutoScan() {
-  const S = await getSettings();
-  const lastAt = state.last ? new Date(state.last.scannedAt).getTime() : 0;
-  if (Date.now() - lastAt >= S.scanEveryHours * 36e5) runScan('auto');
+// Clean one find coming from a hunt, and merge it with what we already have.
+function upsert(raw, now) {
+  if (!raw || !raw.url) return null;
+  const id = idFor(raw);
+  const old = store.db.finds[id];
+  const label = LABELS.includes(String(raw.label).toLowerCase()) ? String(raw.label).toLowerCase() : (old?.label || 'rising');
+  const burner = BURNERS.includes(String(raw.burner).toLowerCase()) ? String(raw.burner).toLowerCase() : str(raw.burner, 30);
+
+  const f = {
+    ...(old || {}),
+    id,
+    platform: ['instagram', 'facebook', 'tiktok'].includes(String(raw.platform).toLowerCase()) ? String(raw.platform).toLowerCase() : (old?.platform || 'instagram'),
+    url: str(raw.url, 400),
+    thumb: str(raw.thumb, 1500) || old?.thumb || '',
+    product: str(raw.product, 120) || old?.product || 'Unnamed product',
+    caption: str(raw.caption, 600) || old?.caption || '',
+    handle: str(raw.handle, 60).replace(/^@/, '') || old?.handle || '',
+    postedAt: iso(raw.postedAt) || old?.postedAt || null,
+    views: num(raw.views) || old?.views || 0,
+    likes: num(raw.likes) || old?.likes || 0,
+    comments: num(raw.comments) || old?.comments || 0,
+    shares: num(raw.shares) || old?.shares || 0,
+    label,
+    score: Math.min(100, num(raw.score)) || old?.score || 0,
+    niche: str(raw.niche, 60) || old?.niche || '',
+    audience: str(raw.audience, 200) || old?.audience || '',
+    hook: str(raw.hook, 200) || old?.hook || '',
+    why: str(raw.why, 800) || old?.why || '',
+    variants: raw.variants ? list(raw.variants) : (old?.variants || []),
+    saturation: str(raw.saturation, 200) || old?.saturation || '',
+    us: str(raw.us, 200) || old?.us || '',
+    query: str(raw.query, 120) || old?.query || '',
+    burner: old?.burner || burner,
+    lastBurner: burner || old?.lastBurner || '',
+    foundAt: old?.foundAt || new Date(now).toISOString(),
+    updatedAt: new Date(now).toISOString(),
+  };
+  f.history = [...(old?.history || []), { t: new Date(now).toISOString(), views: f.views, likes: f.likes, comments: f.comments, label }].slice(-12);
+  if (old && old.label === 'rising' && label === 'banger') f.upgradedAt = new Date(now).toISOString();
+  store.db.finds[id] = f;
+  return { id, isNew: !old, upgraded: !!f.upgradedAt && f.upgradedAt === f.updatedAt };
 }
 
-setTimeout(async () => {
-  if (process.env.APIFY_TOKEN) {
-    try {
-      const saved = await kvGet('latest');
-      if (saved && saved.version === 2) { state.last = saved; console.log('[boot] loaded last scan'); }
-    } catch (e) { console.error('[boot] could not load saved scan', e.message); }
-  }
-  maybeAutoScan();
-}, 3000);
-setInterval(maybeAutoScan, 10 * 60 * 1000);
+// A rising video that hasn't been updated in 24h and is over a day old has "cooled off".
+function withLiveLabel(f, now) {
+  const posted = new Date(f.postedAt || f.foundAt).getTime();
+  if (f.label === 'rising' && now - new Date(f.updatedAt).getTime() > DAY && now - posted > DAY) return { ...f, label: 'cooled', autoCooled: true };
+  return f;
+}
+
+function payload(demo) {
+  const now = Date.now();
+  const finds = demo ? demoFinds(now) : Object.values(store.db.finds).map(f => withLiveLabel(f, now));
+  const hunts = demo ? demoHunts(now) : store.db.hunts.slice(-30).reverse();
+  return {
+    finds,
+    hunts,
+    schedule: SCHEDULE,
+    demo: !!demo,
+    server: { writesEnabled: !!HUNT_KEY, onVolume: store.onVolume(), total: Object.keys(store.db.finds).length }
+  };
+}
 
 function sendJson(res, obj, code = 200) {
   res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
@@ -59,56 +109,64 @@ function sendJson(res, obj, code = 200) {
 }
 function readBody(req) {
   return new Promise(resolve => {
-    let b = ''; req.on('data', c => { b += c; if (b.length > 1e5) req.destroy(); });
-    req.on('end', () => { try { resolve(JSON.parse(b || '{}')); } catch { resolve({}); } });
+    let b = '';
+    req.on('data', c => { b += c; if (b.length > 2e6) req.destroy(); });
+    req.on('end', () => { try { resolve(JSON.parse(b || '{}')); } catch { resolve(null); } });
   });
 }
-const pinOk = body => !PIN || String(body.pin || '') === PIN;
-
-async function status() {
-  const S = await getSettings();
-  return {
-    connected: !!process.env.APIFY_TOKEN,
-    aiConnected: !!process.env.ANTHROPIC_API_KEY,
-    pinRequired: !!PIN,
-    scanning: state.scanning,
-    scanStartedAt: state.startedAt,
-    lastScanAt: state.last?.scannedAt || null,
-    nextScanAt: state.last ? new Date(new Date(state.last.scannedAt).getTime() + S.scanEveryHours * 36e5).toISOString() : null,
-    stats: state.last?.stats || null,
-    error: state.lastError || (state.last?.errors?.length ? state.last.errors.join(' | ') : null)
-  };
+function authed(req, res) {
+  if (!HUNT_KEY) { sendJson(res, { ok: false, message: 'HUNT_KEY is not set on the server yet.' }, 503); return false; }
+  if (req.headers['x-hunt-key'] !== HUNT_KEY) { sendJson(res, { ok: false, message: 'Wrong hunt key.' }, 403); return false; }
+  return true;
 }
 
+// ---------- routes ----------
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   try {
-    if (url.pathname === '/api/data') {
-      const S = await getSettings();
+    if (url.pathname === '/api/finds' && req.method === 'GET') return sendJson(res, payload(url.searchParams.has('demo')));
+
+    // Claude sends finds here after (or during) a hunt. Body: { finds: [ {...}, ... ] } or one find.
+    if (url.pathname === '/api/finds' && req.method === 'POST') {
+      if (!authed(req, res)) return;
+      const body = await readBody(req);
+      if (!body) return sendJson(res, { ok: false, message: 'Body must be JSON.' }, 400);
+      const items = Array.isArray(body.finds) ? body.finds : Array.isArray(body) ? body : [body];
       const now = Date.now();
-      const videos = (state.last?.records || []).map(v => analyze(v, S, now));
-      return sendJson(res, { status: await status(), settings: S, weights: WEIGHTS, videos, ads: state.last?.ads || [] });
-    }
-    if (url.pathname === '/api/status') return sendJson(res, await status());
-
-    if (url.pathname === '/api/settings' && req.method === 'GET') return sendJson(res, { settings: await getSettings(), defaults: DEFAULTS, pinRequired: !!PIN });
-    if (url.pathname === '/api/settings' && req.method === 'POST') {
-      const body = await readBody(req);
-      if (!pinOk(body)) return sendJson(res, { ok: false, message: 'Wrong PIN.' }, 403);
-      const s = await saveSettings(body.settings || {});
-      return sendJson(res, { ok: true, settings: s });
+      const out = { ok: true, added: 0, updated: 0, upgraded: 0, skipped: 0 };
+      for (const raw of items.slice(0, 200)) {
+        const r = upsert(raw, now);
+        if (!r) out.skipped++; else if (r.isNew) out.added++; else { out.updated++; if (r.upgraded) out.upgraded++; }
+      }
+      store.trim(); store.save();
+      return sendJson(res, out);
     }
 
-    if (url.pathname === '/api/scan' && req.method === 'POST') {
-      const body = await readBody(req);
-      if (!pinOk(body)) return sendJson(res, { ok: false, message: 'Wrong PIN.' }, 403);
-      if (!process.env.APIFY_TOKEN) return sendJson(res, { ok: false, message: 'Apify is not connected yet.' }, 400);
-      if (state.scanning) return sendJson(res, { ok: false, message: 'A scan is already running.' }, 409);
-      const waitMin = Math.ceil((state.lastManualAt + MANUAL_COOLDOWN_MIN * 6e4 - Date.now()) / 6e4);
-      if (waitMin > 0) return sendJson(res, { ok: false, message: `Wait ${waitMin} more min before scanning again (saves Apify credit).` }, 429);
-      state.lastManualAt = Date.now();
-      runScan('manual');
-      return sendJson(res, { ok: true, message: 'Scan started. It takes a few minutes.' });
+    // Remove a find (e.g. a mistake). Needs the hunt key.
+    const del = url.pathname.match(/^\/api\/finds\/([\w-]+)$/);
+    if (del && req.method === 'DELETE') {
+      if (!authed(req, res)) return;
+      const existed = !!store.db.finds[del[1]];
+      delete store.db.finds[del[1]]; store.save();
+      return sendJson(res, { ok: true, removed: existed });
+    }
+
+    // Hunt log: Claude reports each hunt. Body: { startedAt, endedAt, burners:[], checked, liked, found, upgraded, notes }
+    if (url.pathname === '/api/hunt' && req.method === 'POST') {
+      if (!authed(req, res)) return;
+      const b = await readBody(req);
+      if (!b) return sendJson(res, { ok: false, message: 'Body must be JSON.' }, 400);
+      const hunt = {
+        startedAt: iso(b.startedAt) || new Date().toISOString(),
+        endedAt: iso(b.endedAt),
+        burners: list(b.burners, 3),
+        checked: num(b.checked), liked: num(b.liked), found: num(b.found), upgraded: num(b.upgraded),
+        notes: str(b.notes, 500)
+      };
+      store.db.hunts.push(hunt);
+      store.db.hunts = store.db.hunts.slice(-120);
+      store.save();
+      return sendJson(res, { ok: true });
     }
 
     if (url.pathname === '/health') return sendJson(res, { ok: true });
@@ -127,4 +185,4 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, () => console.log(`Banger Radar running on port ${PORT}`));
+server.listen(PORT, () => console.log(`Banger Radar running on port ${PORT}${HUNT_KEY ? '' : ' (HUNT_KEY not set: hunts cannot post yet)'}`));

@@ -1,7 +1,7 @@
 {
   "name": "banger-radar",
   "version": "1.0.0",
-  "description": "Banger Radar - finds fresh, unsaturated, US-ready dropshipping products from IG, FB and TikTok",
+  "description": "Banger Radar - fresh dropshipping bangers and rising videos, hunted by Claude",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"

@@ -1,0 +1,43 @@
+// Made-up examples so you can preview the site with /?demo. Never mixed with real finds.
+const H = 36e5;
+
+const raw = [
+  { product: 'Light-up dog raincoat', label: 'banger', score: 91, h: 26, views: 412000, likes: 38100, comments: 2240, shares: 5100, niche: 'Dogs', audience: 'Small-dog owners, "dog mom" crowd, 25-45', hook: 'Dog owners this is for you', handle: 'pawsyfinds', burner: 'burner 1',
+    why: 'Comments are full of "link??" and "my chihuahua needs this". Night-walk safety plus cute = impulse buy. Only 1 other page posting it.', saturation: '1 other page, no US ads seen', us: 'English caption, US store handle',
+    variants: ['Light-up cat harness', 'Reflective puffer vest', 'Matching owner + dog set'], up: true },
+  { product: 'Cat window bubble hammock', label: 'banger', score: 87, h: 40, views: 268000, likes: 21400, comments: 1310, shares: 2900, niche: 'Cats', audience: 'Indoor-cat owners, apartment renters', hook: 'Concept vs result', handle: 'whiskerwonders.shop', burner: 'burner 2',
+    why: 'Concept vs result hook lands. People tagging friends and asking weight limits = real buyers.', saturation: '2 pages', us: 'Mostly US comments',
+    variants: ['Double-decker bubble', 'Suction-cup bird feeder combo'] },
+  { product: 'Galaxy ceiling projector for kids', label: 'banger', score: 82, h: 52, views: 156000, likes: 9800, comments: 640, shares: 1200, niche: 'Kids', audience: 'Parents of toddlers, gift buyers', hook: 'What people think we sell vs', handle: 'dreamynights.co', burner: 'burner 3',
+    why: 'Strong Christmas gift angle, lots of "ordering for my niece".', saturation: '3 pages', us: 'English caption',
+    variants: ['Ocean wave version', 'Dino night light'] },
+  { product: 'Magnetic car phone halo', label: 'rising', score: 74, h: 5, views: 18200, likes: 1450, comments: 96, shares: 210, niche: 'Car', audience: 'Car guys, rideshare drivers', hook: '1980 vs 2026', handle: 'driveclean.us', burner: 'burner 1',
+    why: '5 hours old and already 3.6K views/hour. Comments asking "does it fit iPhone 17".', saturation: 'None seen', us: 'US store handle',
+    variants: ['Wireless charging version', 'Vent clip glow ring'] },
+  { product: 'Star Wars-style light saber chopsticks', label: 'rising', score: 69, h: 3, views: 9100, likes: 880, comments: 41, shares: 160, niche: 'Kitchen', audience: 'Star Wars fans, gift buyers', hook: 'Star Wars fans this is for you', handle: 'glowgrub', burner: 'burner 2',
+    why: '3 hours, 3K views/hour, 9.7% like rate. Funny gift product, early.', saturation: 'None seen', us: 'English caption',
+    variants: ['Glow BBQ tongs', 'Kids training chopsticks'] },
+  { product: 'Self-heating baby bottle', label: 'rising', score: 71, h: 8, views: 26400, likes: 2100, comments: 133, shares: 410, niche: 'Baby', audience: 'New moms, 24-38', hook: 'Moms this is for you', handle: 'tinytummy.shop', burner: 'burner 3',
+    why: 'Pain point product, moms asking price in comments.', saturation: '1 page', us: 'US comments' },
+  { product: 'Heated golf hand warmer', label: 'cooled', score: 58, h: 60, views: 31000, likes: 1100, comments: 47, shares: 60, niche: 'Outdoors', audience: 'Golfers, men 35-60', hook: 'Men this is for you', handle: 'fairwaygear', burner: 'burner 1',
+    why: 'Was rising yesterday, stalled at 31K views.', saturation: '4 pages', us: 'English caption' }
+];
+
+function demoFinds(now) {
+  return raw.map((r, i) => ({
+    id: 'demo_' + i, platform: 'instagram', url: 'https://www.instagram.com/', thumb: '',
+    product: r.product, caption: r.hook + ' 🔥 #fyp #musthave', handle: r.handle,
+    postedAt: new Date(now - r.h * H).toISOString(), views: r.views, likes: r.likes, comments: r.comments, shares: r.shares,
+    label: r.label, score: r.score, niche: r.niche, audience: r.audience, hook: r.hook, why: r.why,
+    variants: r.variants || [], saturation: r.saturation, us: r.us, query: r.hook.toLowerCase(),
+    burner: r.burner, lastBurner: r.burner,
+    foundAt: new Date(now - Math.min(r.h, 6) * H + i * 6e5).toISOString(), updatedAt: new Date(now - i * 9e5).toISOString(),
+    upgradedAt: r.up ? new Date(now - 2 * H).toISOString() : undefined,
+    history: [
+      { t: new Date(now - 6 * H).toISOString(), views: Math.round(r.views * 0.55), likes: Math.round(r.likes * 0.55), comments: Math.round(r.comments * 0.5) },
+      { t: new Date(now).toISOString(), views: r.views, likes: r.likes, comments: r.comments }
+    ]
+  }));
+}
+
+module.exports = { demoFinds };

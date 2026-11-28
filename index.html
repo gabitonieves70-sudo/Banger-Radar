@@ -51,8 +51,9 @@ header{position:sticky;top:0;z-index:30;background:rgba(10,7,20,.8);backdrop-fil
 .notice a{text-decoration:underline}
 
 /* stat tiles */
-.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:18px 0 4px}
-@media(max-width:700px){.tiles{grid-template-columns:repeat(2,1fr)}}
+.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;padding:18px 0 4px}
+@media(max-width:860px){.tiles{grid-template-columns:repeat(2,1fr)}.tiles .tile:first-child{grid-column:1/-1}}
+.tile.gd::before{background:linear-gradient(180deg,#ffe08a,#ffb020)}.tile.gd b{color:var(--amber)}
 .tile{background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:14px 15px;position:relative;overflow:hidden}
 .tile::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--line2)}
 .tile b{display:block;font-size:28px;font-weight:800;letter-spacing:-.5px;line-height:1.1}
@@ -80,10 +81,12 @@ header{position:sticky;top:0;z-index:30;background:rgba(10,7,20,.8);backdrop-fil
 .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));padding:4px 0 10px}
 .card{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;transition:transform .15s,border-color .15s;cursor:pointer}
 .card:hover{transform:translateY(-2px);border-color:var(--line2)}
+.card.super{border-color:rgba(255,209,102,.6);box-shadow:0 0 0 1px rgba(255,209,102,.25),0 16px 40px -22px rgba(255,209,102,.7)}
 .card.banger{border-color:rgba(255,61,154,.38)}
 .card.rising{border-color:rgba(34,228,240,.3)}
 .card.cooled{opacity:.7}
 .thumb{aspect-ratio:4/3.3;position:relative;overflow:hidden;background:linear-gradient(150deg,#1e1838,#120e20)}
+.card.super .thumb{background:linear-gradient(150deg,#4a3410,#1a1024)}
 .card.banger .thumb{background:linear-gradient(150deg,#3a1336,#140d22)}
 .card.rising .thumb{background:linear-gradient(150deg,#0f2a3a,#110e22)}
 .thumb img{width:100%;height:100%;object-fit:cover;display:block;position:relative}
@@ -91,12 +94,13 @@ header{position:sticky;top:0;z-index:30;background:rgba(10,7,20,.8);backdrop-fil
 .thumb::after{content:"";position:absolute;inset:auto 0 0 0;height:55%;background:linear-gradient(transparent,rgba(10,7,20,.92));pointer-events:none}
 .badge{position:absolute;z-index:2;font-size:11px;font-weight:800;padding:5px 9px;border-radius:8px;letter-spacing:.5px;backdrop-filter:blur(8px)}
 .b-label{left:10px;top:10px}
+.b-label.super{background:linear-gradient(135deg,#ffe08a,#ffb020);color:#2b1a00}
 .b-label.banger{background:var(--pink);color:#fff}
 .b-label.rising{background:var(--cyan);color:#04252a}
 .b-label.cooled{background:rgba(125,122,160,.4);color:#e7e5f5}
 .b-age{right:10px;top:10px;background:rgba(0,0,0,.5);font-weight:600}
 .b-new{left:10px;top:40px;background:var(--good);color:#032417}
-.b-up{left:10px;top:40px;background:var(--amber);color:#2d2000}
+.b-up{left:10px;top:40px;background:#fff;color:#1a1030}
 .over{position:absolute;z-index:2;left:12px;right:12px;bottom:10px;display:flex;align-items:flex-end;gap:10px}
 .over .pn{flex:1;font-size:16.5px;font-weight:750;line-height:1.2;text-shadow:0 2px 10px rgba(0,0,0,.6)}
 .ring{--p:0;--c:var(--pink);width:54px;height:54px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--p)*1%),rgba(255,255,255,.1) 0)}
@@ -224,7 +228,7 @@ footer{color:var(--faint);font-size:12px;text-align:center;padding:0 0 30px}
   </div>
   <div class="week" id="week"></div>
 </main>
-<footer>🔥 Banger = already blowing up · 📈 Rising = early, could blow up · 🧊 Cooled = stalled</footer>
+<footer>💎 Super banger = ~1 day old, 500K+ likes, 30K+ comments · 🔥 Banger = already blowing up · 📈 Rising = early, could blow up · 🧊 Cooled = stalled</footer>
 
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer"></aside>
@@ -240,7 +244,7 @@ const ago = h => h == null ? '—' : h < 1 ? Math.max(1, Math.round(h*60))+'m ag
 const ls = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 const DEMO = new URLSearchParams(location.search).has('demo');
 const EMOJI = { dogs:'🐶', dog:'🐶', cats:'🐱', cat:'🐱', pets:'🐾', baby:'🍼', kids:'🧸', car:'🚗', cars:'🚗', kitchen:'🍳', home:'🏠', beauty:'💄', fitness:'💪', faith:'✝️', holiday:'🎄', christmas:'🎄', gadgets:'🔌', tech:'🔌', outdoors:'🏕️', fashion:'👗', gaming:'🎮', golf:'⛳' };
-const LABEL = { banger:['🔥 BANGER','var(--pink)'], rising:['📈 RISING','var(--cyan)'], cooled:['🧊 COOLED','var(--cool)'] };
+const LABEL = { super:['💎 SUPER BANGER','var(--amber)'], banger:['🔥 BANGER','var(--pink)'], rising:['📈 RISING','var(--cyan)'], cooled:['🧊 COOLED','var(--cool)'] };
 const MIN = 6e4;
 
 let D = { finds: [], hunts: [], schedule: null, server: {} };
@@ -311,7 +315,7 @@ function demoHunts() {
     const looked = 140 + (n * 37) % 90, products = Math.round(looked * (0.22 + (n % 4) * 0.04));
     out.push({ slot: s.key, status: 'done', startedAt: new Date(s.start).toISOString(), endedAt: new Date(s.end).toISOString(),
       looked, products, notProducts: looked - products, skipped: Math.round((looked - products) * 0.93), liked: 6 + n % 9,
-      bangers: n % 3, rising: 1 + n % 2, upgraded: n % 5 === 0 ? 1 : 0, switches: n % 2,
+      supers: n % 6 === 2 ? 1 : 0, bangers: n % 3, rising: 1 + n % 2, upgraded: n % 5 === 0 ? 1 : 0, switches: n % 2,
       burners: [['burner 1','burner 2'],['burner 2'],['burner 3','burner 1']][n % 3],
       notes: n % 2 ? 'No bangers on the first burner for 10 min, so it switched.' : '' });
   }
@@ -348,16 +352,18 @@ function topBar() {
 
   const F = D.finds;
   $('#tiles').innerHTML = [
+    ['gd', '💎', F.filter(f => f.label === 'super').length, 'Super bangers'],
     ['pk', '🔥', F.filter(f => f.label === 'banger').length, 'Bangers'],
     ['cy', '📈', F.filter(f => f.label === 'rising').length, 'Rising now'],
     ['vi', '🆕', F.filter(f => hrsSince(f.foundAt) < 24).length, 'Found last 24h'],
-    ['gr', '⬆️', F.filter(f => f.upgradedAt && hrsSince(f.upgradedAt) < 24).length, 'Rising → Banger (24h)']
+    ['gr', '⬆️', F.filter(f => f.upgradedAt && hrsSince(f.upgradedAt) < 24).length, 'Upgraded (24h)']
   ].map(([c, e, n, t]) => `<div class="tile ${c}"><em>${e}</em><b>${n}</b><span>${t}</span></div>`).join('');
 }
 
 // ---------- finds ----------
 const VIEWS = {
   all: ['All', f => f.label !== 'cooled'],
+  super: ['💎 Super Bangers', f => f.label === 'super'],
   banger: ['🔥 Bangers', f => f.label === 'banger'],
   rising: ['📈 Rising', f => f.label === 'rising'],
   saved: ['⭐ Saved', f => !!saved[f.id]],
@@ -381,7 +387,7 @@ function render() {
 
 function emptyState() {
   if (!D.finds.length && !DEMO) return `<div class="empty"><div class="big">📡</div><b>No finds yet</b>Once the hunting laptop is set up, bangers and rising videos show up here by themselves.<br><br><a class="btn" href="/?demo">👀 Preview with example finds</a></div>`;
-  const m = { banger: 'No bangers right now. Check 📈 Rising.', rising: 'Nothing rising right now.', saved: 'Tap ☆ on any find to save it here.', cooled: 'Nothing has cooled off.', all: 'Nothing matches your search.' }[view];
+  const m = { super: 'No super bangers yet. These are rare: about a day old with 500K+ likes.', banger: 'No bangers right now. Check 📈 Rising.', rising: 'Nothing rising right now.', saved: 'Tap ☆ on any find to save it here.', cooled: 'Nothing has cooled off.', all: 'Nothing matches your search.' }[view];
   return `<div class="empty"><b>Nothing here</b>${m}</div>`;
 }
 
@@ -429,7 +435,7 @@ function renderHunts() {
     const ss = SL.filter(s => s.date === d), f = ss[0];
     return `<div class="day"><div class="dl ${d === todayDate ? 'today' : ''}"><b>${d === todayDate ? 'Today' : f.wd}</b>${d === todayDate ? f.wd + ' ' : ''}${f.md}</div>` +
       ss.map(s => `<button class="slot ${s.state}" data-slot="${s.key}"><span class="tm">${range(s.hm)}</span>
-        <span class="st"><i class="ic">${ICON[s.state]}</i><span class="txt">${s.state === 'done' ? `${(s.hunt.bangers || 0) + (s.hunt.rising || 0)} found` : STXT[s.state]}</span></span></button>`).join('') + '</div>';
+        <span class="st"><i class="ic">${ICON[s.state]}</i><span class="txt">${s.state === 'done' ? `${(s.hunt.supers || 0) + (s.hunt.bangers || 0) + (s.hunt.rising || 0)} found` : STXT[s.state]}</span></span></button>`).join('') + '</div>';
   }).join('');
 }
 
@@ -454,11 +460,12 @@ function openSlot(key) {
       </div>
       <div class="bar2"><i style="width:${(h.products || 0) / looked * 100}%;background:var(--cyan)"></i><i style="flex:1;background:var(--s3)"></i></div></div>
       <div class="sec"><h4>What it found</h4><div class="kv">
+        <div><b style="color:var(--amber)">${h.supers || 0}</b><span>💎 super</span></div>
         <div><b style="color:var(--pink2)">${h.bangers || 0}</b><span>🔥 bangers</span></div>
         <div><b style="color:var(--cyan)">${h.rising || 0}</b><span>📈 rising</span></div>
         <div><b>${h.upgraded || 0}</b><span>⬆ upgraded</span></div>
       </div></div>
-      ${found.length ? `<div class="sec"><h4>Finds from this hunt</h4><div class="vlist">${found.map(f => `<a href="#" data-open="${esc(f.id)}">${f.label === 'banger' ? '🔥' : f.label === 'rising' ? '📈' : '🧊'} ${esc(f.product)} <span style="color:var(--dim)">· ${f.score}%</span></a>`).join('')}</div></div>` : ''}
+      ${found.length ? `<div class="sec"><h4>Finds from this hunt</h4><div class="vlist">${found.map(f => `<a href="#" data-open="${esc(f.id)}">${f.label === 'super' ? '💎' : f.label === 'banger' ? '🔥' : f.label === 'rising' ? '📈' : '🧊'} ${esc(f.product)} <span style="color:var(--dim)">· ${f.score}%</span></a>`).join('')}</div></div>` : ''}
       ${h.notes ? `<div class="sec"><h4>Notes</h4><p>${esc(h.notes)}</p></div>` : ''}`;
   } else if (s.state === 'fail') {
     body = `<div class="status fail"><i class="ic">✕</i><div><b>Hunt stopped</b><span>${esc(h.reason || 'It started but never finished. The laptop may have gone to sleep, Chrome or the Claude app closed, or the usage limit was hit.')}</span></div></div>
@@ -497,7 +504,7 @@ function openDetails(id) {
         <div><b>${pct(s.likeRate)}</b><span>like rate</span></div><div><b>${pct(s.commentRate, 2)}</b><span>comment rate</span></div>
         <div><b>${fmt(s.vph)}</b><span>views / hour</span></div>
       </div></div>
-      ${f.why ? `<div class="sec"><h4>Why it’s ${f.label === 'banger' ? 'a banger' : f.label === 'rising' ? 'rising' : 'cooled off'}</h4><p>${esc(f.why)}</p></div>` : ''}
+      ${f.why ? `<div class="sec"><h4>Why it’s ${f.label === 'super' ? 'a super banger' : f.label === 'banger' ? 'a banger' : f.label === 'rising' ? 'rising' : 'cooled off'}</h4><p>${esc(f.why)}</p></div>` : ''}
       <div class="sec"><h4>Details</h4><div class="rows">
         <div>Posted<b>${ago(s.hours)}</b></div><div>Niche<b>${esc(f.niche || '—')}</b></div>
         <div>Audience<b>${esc(f.audience || '—')}</b></div><div>Hook<b>${esc(f.hook || '—')}</b></div>

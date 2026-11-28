@@ -2,6 +2,9 @@
 const H = 36e5;
 
 const raw = [
+  { product: 'Self-stirring galaxy mug', label: 'super', score: 98, h: 22, views: 6800000, likes: 540000, comments: 41000, shares: 88000, niche: 'Kitchen', audience: 'Gift buyers, coffee lovers, 18-35', hook: 'Concept vs result', handle: 'cozycupco', burner: 'burner 3',
+    why: '22 hours old with 540K likes and 41K comments. Comments are almost all "where do I buy this". Only 1 other page has it.', saturation: '1 other page', us: 'US store, English comments',
+    variants: ['Color-changing version', 'Matching coaster set'], up: true },
   { product: 'Light-up dog raincoat', label: 'banger', score: 91, h: 26, views: 412000, likes: 38100, comments: 2240, shares: 5100, niche: 'Dogs', audience: 'Small-dog owners, "dog mom" crowd, 25-45', hook: 'Dog owners this is for you', handle: 'pawsyfinds', burner: 'burner 1',
     why: 'Comments are full of "link??" and "my chihuahua needs this". Night-walk safety plus cute = impulse buy. Only 1 other page posting it.', saturation: '1 other page, no US ads seen', us: 'English caption, US store handle',
     variants: ['Light-up cat harness', 'Reflective puffer vest', 'Matching owner + dog set'], up: true },

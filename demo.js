@@ -26,9 +26,31 @@ const raw = [
     why: 'Was rising yesterday, stalled at 31K views.', saturation: '4 pages', us: 'English caption' }
 ];
 
+
+// Extra made-up finds so pages fill up like real use.
+const more = [
+  ['LED galaxy shower head', 'super', 96, 30, 5200000, 610000, 36000, 'Home', 'Teens, apartment renters', 'What people think we sell vs', 'glowshower.co', 'burner 2'],
+  ['Dog paw cleaner cup', 'banger', 89, 33, 380000, 31000, 1900, 'Dogs', 'Dog owners with muddy yards', 'Dog owners this is for you', 'muddypaws.us', 'burner 1'],
+  ['Mini waffle bites maker', 'banger', 85, 47, 290000, 22000, 1400, 'Kitchen', 'Moms, brunch lovers', 'Concept vs result', 'brunchbuddy', 'burner 2'],
+  ['Kids dino walkie talkies', 'banger', 84, 28, 240000, 18000, 990, 'Kids', 'Parents of boys 4-9', 'Boys this is for you', 'dinotalk.shop', 'burner 3'],
+  ['Car seat gap organizer LED', 'banger', 80, 70, 175000, 12000, 610, 'Car', 'Car guys, commuters', '1980 vs 2026', 'cabincrew.us', 'burner 1'],
+  ['Self-cleaning cat brush', 'banger', 78, 90, 140000, 9100, 540, 'Cats', 'Cat owners', 'Cat owners this is for you', 'purrfectgroom', 'burner 2'],
+  ['Heated eyelash curler', 'banger', 76, 55, 120000, 8800, 420, 'Beauty', 'Women 18-34', 'Girls this is for you', 'lashlab.us', 'burner 3'],
+  ['Moon lamp humidifier', 'rising', 73, 6, 21000, 1800, 88, 'Home', 'Gift buyers, teens', 'Expectation vs reality', 'lunamist', 'burner 1'],
+  ['Pet hair roller 2.0', 'rising', 70, 4, 12500, 1100, 52, 'Pets', 'Pet owners', 'Pet owners this is for you', 'furgone.co', 'burner 2'],
+  ['Gaming desk cable spine', 'rising', 66, 9, 19000, 1300, 47, 'Gaming', 'PC gamers 16-30', 'Gamers this is for you', 'setupking', 'burner 3'],
+  ['Baby bath thermometer duck', 'rising', 64, 7, 11000, 900, 39, 'Baby', 'New parents', 'Moms this is for you', 'quackcheck', 'burner 1'],
+  ['Christmas tree gnome lights', 'cooled', 55, 80, 44000, 1500, 61, 'Christmas', 'Holiday decorators', 'Expectation vs reality', 'gnomeglow', 'burner 2']
+].map(([product, label, score, h, views, likes, comments, niche, audience, hook, handle, burner]) => ({
+  product, label, score, h, views, likes, comments, shares: Math.round(likes / 8), niche, audience, hook, handle, burner,
+  why: label === 'super' ? 'Exploding: about a day old with 500K+ likes, comments full of link requests.' : label === 'banger' ? 'Strong like and comment rates, people asking where to buy.' : label === 'rising' ? 'Early but growing fast for its age.' : 'Stalled after a quick start.',
+  saturation: '1-2 pages', us: 'English caption, US comments', variants: ['Bundle of 2', 'Color variant']
+}));
+raw.push(...more);
+
 function demoFinds(now) {
   return raw.map((r, i) => ({
-    id: 'demo_' + i, platform: 'instagram', url: 'https://www.instagram.com/', thumb: '',
+    id: 'demo_' + i, platform: 'instagram', url: 'https://www.instagram.com/reel/DEMO' + (1000 + i) + '/', thumb: '',
     product: r.product, caption: r.hook + ' 🔥 #fyp #musthave', handle: r.handle,
     postedAt: new Date(now - r.h * H).toISOString(), views: r.views, likes: r.likes, comments: r.comments, shares: r.shares,
     label: r.label, score: r.score, niche: r.niche, audience: r.audience, hook: r.hook, why: r.why,

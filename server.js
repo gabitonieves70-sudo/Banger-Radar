@@ -169,7 +169,13 @@ const server = http.createServer(async (req, res) => {
         looked: num(b.looked ?? b.checked), products: num(b.products), notProducts: num(b.notProducts), skipped: num(b.skipped),
         liked: num(b.liked), supers: num(b.supers), bangers: num(b.bangers), rising: num(b.rising), upgraded: num(b.upgraded), switches: num(b.switches),
         burners: list(b.burners, 6),
-        notes: str(b.notes, 600)
+        notes: str(b.notes, 600),
+        // optional extra detail (shown on the Hunts page when sent)
+        searches: list(b.searches, 20),
+        perBurner: (Array.isArray(b.perBurner) ? b.perBurner : []).slice(0, 6).map(x => ({
+          burner: str(x && x.burner, 30), minutes: num(x && x.minutes), looked: num(x && x.looked), products: num(x && x.products),
+          liked: num(x && x.liked), found: num(x && x.found) })),
+        log: (Array.isArray(b.log) ? b.log : []).slice(0, 40).map(x => typeof x === 'string' ? { t: '', text: str(x, 200) } : { t: str(x && x.t, 10), text: str(x && x.text, 200) })
       };
       const i = slot ? store.db.hunts.findIndex(h => h.slot === slot) : -1;
       if (i >= 0) store.db.hunts[i] = { ...store.db.hunts[i], ...hunt, startedAt: store.db.hunts[i].startedAt || hunt.startedAt };

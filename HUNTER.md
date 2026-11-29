@@ -100,7 +100,12 @@ fetch('/api/hunt', { method: 'POST', headers: { 'Content-Type': 'application/jso
     liked: 14,          // liked (good, a little viral dropshipping videos)
     supers: 0, bangers: 2, rising: 3, upgraded: 1,
     switches: 1, burners: ['burner 2', 'burner 3'],
-    notes: 'burner 2 dry for 10 min, switched to burner 3'
+    notes: 'burner 2 dry for 10 min, switched to burner 3',
+    // optional extra detail, shown when you tap a hunt on the site:
+    searches: ['concept vs result', 'dog owners this is for you'],   // what you searched
+    perBurner: [{ burner: 'burner 2', minutes: 10, looked: 60, products: 15, liked: 4, found: 0 },
+                { burner: 'burner 3', minutes: 20, looked: 124, products: 37, liked: 10, found: 5 }],
+    log: [{ t: '0:00', text: 'Opened Reels on burner 2' }, { t: '0:10', text: 'Nothing for 10 min, switched to burner 3' }]
   }) }).then(r => r.json())
 ```
 - At the start of a hunt you can send `status: 'running'`, then send `done` at the end with the same `slot`.

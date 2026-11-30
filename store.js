@@ -42,15 +42,22 @@ function save() {
   }, 200);
 }
 
+const THUMBS = path.join(DIR, 'thumbs');
+
+// Keep at most MAX_FINDS non-favorite finds (oldest found go first). Favorites are never trimmed.
 function trim() {
-  const ids = Object.keys(db.finds);
+  const ids = Object.keys(db.finds).filter(id => !db.finds[id].fav);
   if (ids.length <= MAX_FINDS) return;
-  ids.sort((a, b) => new Date(db.finds[a].updatedAt) - new Date(db.finds[b].updatedAt));
-  for (const id of ids.slice(0, ids.length - MAX_FINDS)) delete db.finds[id];
+  ids.sort((a, b) => new Date(db.finds[a].foundAt) - new Date(db.finds[b].foundAt));
+  for (const id of ids.slice(0, ids.length - MAX_FINDS)) {
+    const t = db.finds[id].thumb;
+    if (t && t.startsWith('/thumbs/')) { try { fs.unlinkSync(path.join(THUMBS, t.split('?')[0].slice(8))); } catch {} }
+    delete db.finds[id];
+  }
 }
 
 module.exports = {
-  load, save, flush, trim, FILE,
+  load, save, flush, trim, FILE, DIR, THUMBS,
   onVolume: () => DIR === '/data' || !!process.env.DATA_DIR || !!process.env.RAILWAY_VOLUME_MOUNT_PATH,
   get db() { return db; }
 };

@@ -38,28 +38,19 @@ Banger Radar runs on Railway. It does NOT use Apify or any scraper. You are the 
 6. **Re-check** the rising videos that are already on the site. If one now hits banger numbers, post it again with `"label":"banger"` (the site marks it upgraded). If it stalled, post it with `"label":"cooled"`.
 7. Post the hunt report.
 
-## Labels
-**💎 SUPER BANGER: exploding (rare, the best of the best)**
-- About a day old (roughly 1–2 days max)
-- Around 500K+ likes and 30K–50K+ comments already (close to that is fine)
-- Must be a real dropshipping product video, sold to the US
-- Like it, save it, and post it with `"label":"super"`. If a banger you already posted reaches these numbers, post it again with `"label":"super"` (the site marks it upgraded).
+## Labels (age limits are hard rules)
+- 📈 **RISING:** under **24 hours** old, high engagement for its age.
+- 🔥 **BANGER:** under **3 days** old, roughly 5K+ likes and ~400+ comments.
+- 💎 **SUPER BANGER:** under **4 days** old, about 500K+ likes and 10K–50K+ comments.
+- Over the age limit for its numbers → skip. 4 days or older → always skip.
+- 🧊 **COOLED:** a rising video that turned 24h without reaching banger numbers.
 
-**🔥 BANGER: already blowing up**
-- Posted about 12 hours to 7 days ago (most will be 1–2 days old)
-- 50K+ views, 80+ comments
-- Likes at least 5% of views, and lots of comments (for example 50K views / 5K likes / 1K comments is strong)
-- A clear concept or hook, not saturated (few other pages running it), sold to the US
-
-**📈 RISING: could become a banger**
-- Posted under 12 hours ago
-- Growing fast for its age: about 1K+ views per hour (for example 5 hours old with 5K+ views)
-- Likes at least 5% of views, 20+ comments already
-- Good concept or hook, not saturated, US audience
-
-**🧊 COOLED:** a rising video that stalled.
-
+Every find must be a real dropshipping product video (has a "Comment [word]" call to action), not an ad, US-targeted.
 The post matters, not the account: a new or small page is fine.
+
+Each find should include `thumb`: the reel's picture link (video poster / og:image), so the site can show the product. The site downloads and keeps its own copy. If you can't get one, leave it out and the site tries itself.
+
+Finds move to the site's Archive automatically after 7 days on the site (favorites never do).
 
 ## Sending to Banger Radar
 Posting needs the hunt key (Gabriel gives it to you in chat; never post it anywhere else).
@@ -73,6 +64,7 @@ fetch('/api/finds', { method: 'POST', headers: { 'Content-Type': 'application/js
     label: 'banger',                               // super | banger | rising | cooled
     score: 87,                                     // banger % 0-100
     product: 'Light-up dog raincoat',
+    thumb: 'https://scontent...',                 // product picture link (optional)
     postedAt: '2026-11-27T14:00:00Z',              // when the reel was posted
     views: 412000, likes: 38100, comments: 2240, shares: 5100,
     niche: 'Dogs', audience: 'Small-dog owners, 25-45',

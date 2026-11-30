@@ -89,7 +89,7 @@ header{position:sticky;top:0;z-index:30;background:rgba(10,7,20,.8);backdrop-fil
 .card.super .thumb{background:linear-gradient(150deg,#4a3410,#1a1024)}
 .card.banger .thumb{background:linear-gradient(150deg,#3a1336,#140d22)}
 .card.rising .thumb{background:linear-gradient(150deg,#0f2a3a,#110e22)}
-.thumb img{width:100%;height:100%;object-fit:cover;display:block;position:relative}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .thumb .ph{position:absolute;inset:0;display:grid;place-items:center;font-size:58px}
 .thumb::after{content:"";position:absolute;inset:auto 0 0 0;height:55%;background:linear-gradient(transparent,rgba(10,7,20,.92));pointer-events:none}
 .badge{position:absolute;z-index:2;font-size:11px;font-weight:800;padding:5px 9px;border-radius:8px;letter-spacing:.5px;backdrop-filter:blur(8px)}
@@ -218,6 +218,12 @@ footer{color:var(--faint);font-size:12px;text-align:center;padding:0 0 30px}
 .vs{font-size:10.5px;color:var(--faint)}.vs.up{color:var(--good)}.vs.dn{color:var(--bad)}
 .weekt{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;padding:12px 0 4px}
 @media(max-width:860px){.weekt{grid-template-columns:repeat(3,1fr)}}
+.navrow .nav{overflow-x:auto;scrollbar-width:none}.navrow .nav::-webkit-scrollbar{display:none}
+@media(max-width:760px){.navrow .nav a{padding:8px 10px;font-size:12.5px}}
+.thumb img{position:absolute;inset:0;z-index:1}
+.arch{font-size:11px;color:var(--faint);display:inline-flex;align-items:center;gap:5px}
+.arch.soon{color:var(--amber)}
+.mline{color:var(--dim);font-size:12.5px;padding-top:10px}.mline a{color:var(--cyan)}
 .lbl{font-size:12px;color:var(--faint);font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding-top:14px}
 </style>
 </head>
@@ -240,6 +246,7 @@ footer{color:var(--faint);font-size:12px;text-align:center;padding:0 0 30px}
   <section class="page" id="pg-home">
     <div class="tiles" id="tiles"></div>
     <div class="duo" id="homeHunts"></div>
+    <div class="mline" id="homeLine"></div>
     <div class="shead"><h2>💎 Best super bangers</h2><a href="#finds" data-v2="super">See all →</a></div>
     <div class="grid" id="bestSuper"></div>
     <div class="shead"><h2>🔥 Best bangers</h2><a href="#finds" data-v2="banger">See all →</a></div>
@@ -268,6 +275,29 @@ footer{color:var(--faint);font-size:12px;text-align:center;padding:0 0 30px}
       </div>
     </div>
     <div class="grid" id="grid"></div>
+    <div style="height:40px"></div>
+  </section>
+
+  <!-- FAVORITES -->
+  <section class="page" id="pg-favs">
+    <div class="ptitle"><h1>⭐ Favorites</h1><p>Videos you starred. They stay here until you un-star them and never get archived.</p></div>
+    <div class="bar"><div class="filters" style="grid-template-columns:2fr 1fr">
+      <input class="search" id="fq" placeholder="Search favorites…">
+      <select id="fsort"><option value="fav">Recently starred</option><option value="score">Highest banger %</option><option value="found">Newest found</option></select>
+    </div></div>
+    <div class="grid" id="favGrid"></div>
+    <div style="height:40px"></div>
+  </section>
+
+  <!-- ARCHIVE -->
+  <section class="page" id="pg-archive">
+    <div class="ptitle"><h1>🗄️ Archive</h1><p>Finds move here automatically after 7 days on the site. Star one to keep it in Favorites.</p></div>
+    <div class="bar"><div class="filters" style="grid-template-columns:2fr 1fr">
+      <input class="search" id="aq" placeholder="Search old finds: product, niche, hook…">
+      <select id="aniche"><option value="all">All niches</option></select>
+    </div></div>
+    <div class="mline" id="acount"></div>
+    <div class="grid" id="archGrid" style="padding-top:10px"></div>
     <div style="height:40px"></div>
   </section>
 
@@ -307,8 +337,9 @@ const LABEL = { super:['💎 SUPER BANGER','var(--amber)'], banger:['🔥 BANGER
 const MIN = 6e4;
 
 let D = { finds: [], hunts: [], schedule: null, server: {} };
-let view = 'all', saved = ls.get('br_saved3', {}), SL = [];
-const PAGES = [['home','🏠 Home'],['finds','🎬 Finds'],['hunts','🛰️ Hunts']];
+let view = 'all', SL = [], ARCH = { finds: [], total: 0 };
+const CUR = () => D.finds.filter(f => !f.archived);   // finds still on the main pages (under 7 days on the site)
+const PAGES = [['home','🏠 Home'],['finds','🎬 Finds'],['favs','⭐ Favorites'],['archive','🗄️ Archive'],['hunts','🛰️ Hunts']];
 const page = () => { const h = location.hash.slice(1); return PAGES.some(p => p[0] === h) ? h : 'home'; };
 function showPage() {
   const cur = page();
@@ -316,6 +347,8 @@ function showPage() {
   $('#nav1').innerHTML = nav; $('#nav2').innerHTML = nav;
   document.querySelectorAll('.page').forEach(el => el.classList.toggle('on', el.id === 'pg-' + cur));
   window.scrollTo(0, 0);
+  if (cur === 'archive' && D.schedule) loadArchive();
+  if (cur === 'favs' && D.schedule) renderFavs();
 }
 window.addEventListener('hashchange', showPage);
 
@@ -409,10 +442,11 @@ async function load() {
   try { D = await fetch('/api/finds' + (DEMO ? '?demo' : '')).then(r => r.json()); }
   catch { $('#grid').innerHTML = '<div class="empty"><b>Couldn’t load finds</b>Check your connection and refresh.</div>'; return; }
   if (D.demo) D.hunts = demoHunts();
-  const niches = [...new Set(D.finds.map(f => f.niche).filter(Boolean))].sort();
+  const niches = [...new Set(CUR().map(f => f.niche).filter(Boolean))].sort();
   const cur = $('#fNiche').value;
   $('#fNiche').innerHTML = '<option value="all">All niches</option>' + niches.map(n => `<option ${n===cur?'selected':''}>${esc(n)}</option>`).join('');
-  topBar(); render(); renderHome(); renderHunts();
+  topBar(); render(); renderHome(); renderHunts(); renderFavs();
+  if (page() === 'archive' && !ARCH.loaded) { ARCH.loaded = true; loadArchive(); }
 }
 
 function topBar() {
@@ -432,7 +466,7 @@ function topBar() {
   if (lastPast && (lastPast.state === 'fail' || lastPast.state === 'missed')) notes.push(['warn', `⚠️ The ${clock(lastPast.hm)} hunt ${lastPast.state === 'fail' ? 'stopped early' : 'didn’t run'}. <a href="#" data-slot="${lastPast.key}">See why</a>`]);
   $('#notices').innerHTML = notes.map(([c, m]) => `<div class="notice ${c}">${m}</div>`).join('');
 
-  const F = D.finds;
+  const F = CUR();
   $('#tiles').innerHTML = [
     ['gd', '💎', F.filter(f => f.label === 'super').length, 'Super bangers'],
     ['pk', '🔥', F.filter(f => f.label === 'banger').length, 'Bangers'],
@@ -448,15 +482,14 @@ const VIEWS = {
   super: ['💎 Super Bangers', f => f.label === 'super'],
   banger: ['🔥 Bangers', f => f.label === 'banger'],
   rising: ['📈 Rising', f => f.label === 'rising'],
-  saved: ['⭐ Saved', f => !!saved[f.id]],
   cooled: ['🧊 Cooled off', f => f.label === 'cooled']
 };
 
 function render() {
   $('#tabs').innerHTML = Object.entries(VIEWS).map(([k, [label, fn]]) =>
-    `<button class="tab ${view===k?'on':''}" data-v="${k}">${label}<i>${D.finds.filter(fn).length}</i></button>`).join('');
+    `<button class="tab ${view===k?'on':''}" data-v="${k}">${label}<i>${CUR().filter(fn).length}</i></button>`).join('');
   const q = $('#q').value.trim().toLowerCase(), niche = $('#fNiche').value, sort = $('#fSort').value;
-  let list = D.finds.filter(VIEWS[view][1]).filter(f => (niche === 'all' || f.niche === niche) &&
+  let list = CUR().filter(VIEWS[view][1]).filter(f => (niche === 'all' || f.niche === niche) &&
     (!q || [f.product, f.niche, f.audience, f.hook, f.handle, f.caption, f.query].join(' ').toLowerCase().includes(q)));
   const S = new Map(list.map(f => [f.id, stats(f)]));
   list.sort({
@@ -469,11 +502,13 @@ function render() {
 
 function emptyState() {
   if (!D.finds.length && !DEMO) return `<div class="empty"><div class="big">📡</div><b>No finds yet</b>Once the hunting laptop is set up, bangers and rising videos show up here by themselves.<br><br><a class="btn" href="/?demo">👀 Preview with example finds</a></div>`;
-  const m = { super: 'No super bangers yet. These are rare: about a day old with 500K+ likes.', banger: 'No bangers right now. Check 📈 Rising.', rising: 'Nothing rising right now.', saved: 'Tap ☆ on any find to save it here.', cooled: 'Nothing has cooled off.', all: 'Nothing matches your search.' }[view];
+  const m = { super: 'No super bangers yet. These are rare: about a day old with 500K+ likes.', banger: 'No bangers right now. Check 📈 Rising.', rising: 'Nothing rising right now.', cooled: 'Nothing has cooled off.', all: 'Nothing matches your search.' }[view];
   return `<div class="empty"><b>Nothing here</b>${m}</div>`;
 }
 
-function card(f, s) {
+function card(f, s, inArchive) {
+  const daysOn = (Date.now() - new Date(f.foundAt)) / 864e5, left = (D.archiveDays || 7) - daysOn;
+  const arch = f.fav ? '<span class="arch">⭐ Favorite: never archived</span>' : inArchive ? `<span class="arch">🗄️ Archived · found ${Math.floor(daysOn)}d ago</span>` : `<span class="arch ${left < 2 ? 'soon' : ''}">🗄️ Archives in ${left < 1 ? Math.max(1, Math.round(left * 24)) + 'h' : Math.ceil(left) + 'd'}</span>`;
   const [, color] = LABEL[f.label] || LABEL.rising;
   const extra = s.justUp ? '<span class="badge b-up">⬆ JUST UPGRADED</span>' : s.isNew ? '<span class="badge b-new">NEW</span>' : '';
   const thumb = `<div class="ph">${emojiFor(f.niche)}</div>` + (f.thumb ? `<img src="${esc(f.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : '');
@@ -490,11 +525,11 @@ function card(f, s) {
         <div><b>${fmt(f.comments)}</b><span>comments</span></div><div><b>${fmt(s.vph)}</b><span>views/hr</span></div>
       </div>
       ${f.hook ? `<div class="hook">Hook: <b>${esc(f.hook)}</b></div>` : ''}
-      <div class="by" style="font-size:11.5px;color:var(--faint)">${f.handle ? '@' + esc(f.handle) + ' · ' : ''}${esc(f.burner || 'Claude')}</div>
+      <div class="by" style="font-size:11.5px;color:var(--faint);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>${f.handle ? '@' + esc(f.handle) + ' · ' : ''}${esc(f.burner || 'Claude')}</span>${arch}</div>
       <div class="cbtns">
         <button class="copy" data-copy="${esc(f.url)}">🔗 Copy video link</button>
         <a class="btn primary" href="${esc(f.url)}" target="_blank" rel="noopener" data-stop>▶ Video</a>
-        <button class="star ${saved[f.id] ? 'on' : ''}" data-star="${esc(f.id)}" title="Save">${saved[f.id] ? '★' : '☆'}</button>
+        <button class="star ${f.fav ? 'on' : ''}" data-star="${esc(f.id)}" title="Favorite">${f.fav ? '★' : '☆'}</button>
       </div>
     </div>
   </article>`;
@@ -502,7 +537,8 @@ function card(f, s) {
 
 // ---------- home ----------
 function renderHome() {
-  const best = (label, n, by) => D.finds.filter(f => f.label === label).sort(by).slice(0, n);
+  const best = (label, n, by) => CUR().filter(f => f.label === label).sort(by).slice(0, n);
+  $('#homeLine').innerHTML = `<a href="#favs">⭐ ${D.finds.filter(f => f.fav).length} favorites</a> · <a href="#archive">🗄️ ${fmt(D.server.archived || 0)} archived</a> · finds move to the Archive after 7 days`;
   const byScore = (a, b) => b.score - a.score || b.views - a.views;
   const byVph = (a, b) => stats(b).vph - stats(a).vph;
   const fill = (id, list, msg) => $(id).innerHTML = list.length ? list.map(f => card(f, stats(f))).join('') : `<div class="empty" style="padding:28px 20px">${msg}</div>`;
@@ -609,7 +645,7 @@ function openSlot(key) {
 
 // ---------- find details ----------
 function openDetails(id) {
-  const f = D.finds.find(x => x.id === id); if (!f) return;
+  const f = findById(id); if (!f) return;
   const s = stats(f), [lab, color] = LABEL[f.label] || LABEL.rising;
   const hist = (f.history || []).slice().reverse();
   $('#drawer').innerHTML = `
@@ -618,7 +654,7 @@ function openDetails(id) {
       <button class="x" data-close>✕</button></div>
     <div class="dbody">
       <div style="display:flex;gap:8px"><button class="copy" style="flex:1" data-copy="${esc(f.url)}">🔗 Copy video link</button><a class="btn primary" style="flex:1" href="${esc(f.url)}" target="_blank" rel="noopener">▶ Open video</a>
-        <button class="btn" data-star="${esc(f.id)}">${saved[f.id] ? '★ Saved' : '☆ Save'}</button></div>
+        <button class="btn" data-star="${esc(f.id)}">${f.fav ? '★ Favorite' : '☆ Favorite'}</button></div>
       <div class="sec"><h4>Numbers</h4><div class="kv">
         <div><b>${fmt(f.views)}</b><span>views</span>${s.grew ? `<div class="g">+${fmt(s.grew)} since found</div>` : ''}</div>
         <div><b>${fmt(f.likes)}</b><span>likes</span></div><div><b>${fmt(f.comments)}</b><span>comments</span></div>
@@ -641,10 +677,51 @@ function openDetails(id) {
 function openDrawer() { $('#drawer').scrollTop = 0; $('#drawer').classList.add('on'); $('#scrim').classList.add('on'); }
 function closeDrawer() { $('#drawer').classList.remove('on'); $('#scrim').classList.remove('on'); }
 
-function toggleSave(id) {
-  if (saved[id]) { delete saved[id]; toast('Removed from saved'); } else { saved[id] = true; toast('⭐ Saved'); }
-  ls.set('br_saved3', saved); render();
+const findById = id => D.finds.find(x => x.id === id) || ARCH.finds.find(x => x.id === id);
+async function toggleSave(id) {
+  const f = findById(id); if (!f) return;
+  const fav = !f.fav;
+  toast(fav ? '⭐ Added to Favorites' : 'Removed from Favorites');
+  D.finds.forEach(x => { if (x.id === id) { x.fav = fav; if (fav) x.favAt = new Date().toISOString(); } });
+  ARCH.finds.forEach(x => { if (x.id === id) x.fav = fav; });
+  if (fav && !D.finds.some(x => x.id === id)) D.finds.push({ ...f, fav, favAt: new Date().toISOString(), archived: true });
+  if (!fav) D.finds = D.finds.filter(x => !(x.id === id && x.archived));
+  render(); renderHome(); renderFavs(); if (page() === 'archive') renderArchive();
   if ($('#drawer').classList.contains('on') && $('#drawer [data-star]')) openDetails(id);
+  if (!DEMO) { try { await fetch('/api/fav', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, fav }) }); } catch { toast('Couldn’t save the favorite. Check your connection.'); } }
+}
+// Stars saved in this browser before favorites lived on the site: move them over once.
+async function migrateStars() {
+  const old = ls.get('br_saved3', null); if (!old || DEMO) return;
+  const ids = Object.keys(old).filter(k => old[k]);
+  try { if (ids.length) await fetch('/api/fav', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids, fav: true }) }); localStorage.removeItem('br_saved3'); } catch {}
+}
+
+// ---------- favorites ----------
+function renderFavs() {
+  const q = ($('#fq').value || '').trim().toLowerCase(), sort = $('#fsort').value;
+  let list = D.finds.filter(f => f.fav && (!q || [f.product, f.niche, f.audience, f.hook, f.handle].join(' ').toLowerCase().includes(q)));
+  list.sort({ fav: (a, b) => new Date(b.favAt || b.foundAt) - new Date(a.favAt || a.foundAt), score: (a, b) => b.score - a.score, found: (a, b) => new Date(b.foundAt) - new Date(a.foundAt) }[sort]);
+  $('#favGrid').innerHTML = list.length ? list.map(f => card(f, stats(f))).join('') : `<div class="empty"><div class="big">⭐</div><b>No favorites yet</b>Tap the ☆ on any video to keep it here for good.</div>`;
+}
+
+// ---------- archive ----------
+let archTimer = null;
+async function loadArchive() {
+  const q = ($('#aq').value || '').trim(), niche = $('#aniche').value;
+  try {
+    const r = await fetch(`/api/archive?limit=200${DEMO ? '&demo' : ''}&q=${encodeURIComponent(q)}&niche=${encodeURIComponent(niche)}`).then(r => r.json());
+    ARCH = { ...r, loaded: true };
+    const cur = $('#aniche').value;
+    $('#aniche').innerHTML = '<option value="all">All niches</option>' + (r.niches || []).map(n => `<option ${n === cur ? 'selected' : ''}>${esc(n)}</option>`).join('');
+  } catch { ARCH = { finds: [], total: 0, err: true, loaded: true }; }
+  renderArchive();
+}
+function renderArchive() {
+  const favIds = new Set(D.finds.filter(f => f.fav).map(f => f.id));
+  ARCH.finds.forEach(f => f.fav = favIds.has(f.id));
+  $('#acount').innerHTML = ARCH.err ? 'Couldn’t load the archive.' : `${fmt(ARCH.total)} archived video${ARCH.total === 1 ? '' : 's'}${ARCH.total > ARCH.finds.length ? ` · showing the newest ${ARCH.finds.length}, search to find older ones` : ''}`;
+  $('#archGrid').innerHTML = ARCH.finds.length ? ARCH.finds.map(f => card(f, stats(f), !f.fav)).join('') : `<div class="empty"><div class="big">🗄️</div><b>Nothing archived${$('#aq').value ? ' matches' : ' yet'}</b>Finds move here after 7 days on the site.</div>`;
 }
 
 // ---------- events ----------
@@ -663,9 +740,12 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
 ['q', 'fNiche', 'fSort'].forEach(id => $('#' + id).addEventListener('input', render));
+['fq', 'fsort'].forEach(id => $('#' + id).addEventListener('input', renderFavs));
+$('#aq').addEventListener('input', () => { clearTimeout(archTimer); archTimer = setTimeout(loadArchive, 300); });
+$('#aniche').addEventListener('input', loadArchive);
 
 showPage();
-load();
+migrateStars().then(load);
 setInterval(load, 60000);
 setInterval(() => { topBar(); renderHome(); renderHunts(); }, 30000);
 </script>

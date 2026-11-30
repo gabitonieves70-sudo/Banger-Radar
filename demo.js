@@ -47,6 +47,16 @@ const more = [
   saturation: '1-2 pages', us: 'English caption, US comments', variants: ['Bundle of 2', 'Color variant']
 }));
 raw.push(...more);
+// Some older finds for the Archive page, and a few favorites.
+const old = [
+  ['Pumpkin spice candle warmer', 'banger', 81, 9, 'Home'], ['Halloween fog pumpkin', 'super', 95, 10, 'Holiday'],
+  ['Dog raincoat with hood', 'banger', 79, 11, 'Dogs'], ['Kids volcano night light', 'rising', 68, 12, 'Kids'],
+  ['Cat tunnel bed', 'banger', 77, 8, 'Cats'], ['Car trunk organizer', 'banger', 74, 13, 'Car']
+].map(([product, label, score, days, niche]) => ({ product, label, score, h: days * 24 + 20, foundDays: days, views: 150000, likes: 12000, comments: 700, shares: 4000, niche,
+  audience: 'Gift buyers', hook: 'Concept vs result', handle: 'oldfinds.shop', burner: 'burner 2', why: 'Was strong last week.', saturation: '2 pages', us: 'US comments', variants: [] }));
+old[0].fav = true;
+raw.push(...old);
+raw[1].fav = true; raw[3].fav = true;
 
 function demoFinds(now) {
   return raw.map((r, i) => ({
@@ -56,7 +66,7 @@ function demoFinds(now) {
     label: r.label, score: r.score, niche: r.niche, audience: r.audience, hook: r.hook, why: r.why,
     variants: r.variants || [], saturation: r.saturation, us: r.us, query: r.hook.toLowerCase(),
     burner: r.burner, lastBurner: r.burner,
-    foundAt: new Date(now - Math.min(r.h, 6) * H + i * 6e5).toISOString(), updatedAt: new Date(now - i * 9e5).toISOString(),
+    foundAt: new Date(r.foundDays ? now - r.foundDays * 24 * H : now - Math.min(r.h, 6) * H + i * 6e5).toISOString(), updatedAt: new Date(now - i * 9e5).toISOString(), fav: !!r.fav,
     upgradedAt: r.up ? new Date(now - 2 * H).toISOString() : undefined,
     history: [
       { t: new Date(now - 6 * H).toISOString(), views: Math.round(r.views * 0.55), likes: Math.round(r.likes * 0.55), comments: Math.round(r.comments * 0.5) },

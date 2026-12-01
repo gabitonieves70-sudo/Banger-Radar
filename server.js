@@ -76,6 +76,10 @@ function upsert(raw, now) {
     saturation: str(raw.saturation, 200) || old?.saturation || '',
     us: str(raw.us, 200) || old?.us || '',
     query: str(raw.query, 120) || old?.query || '',
+    productKey: str(raw.productKey, 80).toLowerCase() || old?.productKey || '',     // same product from different pages shares this
+    productType: str(raw.productType, 60).toLowerCase() || old?.productType || '',  // e.g. "projector", "costume"
+    intent: raw.intent != null && raw.intent !== '' ? Math.min(100, num(raw.intent)) : (old?.intent ?? null),  // % of comments asking to buy
+    intentNote: str(raw.intentNote, 200) || old?.intentNote || '',
     burner: old?.burner || burner,
     lastBurner: burner || old?.lastBurner || '',
     foundAt: old?.foundAt || new Date(now).toISOString(),
@@ -287,6 +291,34 @@ const server = http.createServer(async (req, res) => {
       for (const id of ids) { const f = store.db.finds[id]; if (!f) continue; f.fav = !!b.fav; f.favAt = b.fav ? new Date().toISOString() : undefined; changed++; if (b.fav && !f.thumb) queueThumb(id); }
       if (changed) store.save();
       return sendJson(res, { ok: true, changed });
+    }
+
+    // Wrong label: { id, type, note } (type null clears it). The bot reads GET /api/feedback before each hunt.
+    const FB_TYPES = ['not-banger', 'not-super', 'not-dropshipping', 'too-old', 'saturated', 'not-us', 'other'];
+    if (url.pathname === '/api/feedback' && req.method === 'POST') {
+      const b = await readBody(req);
+      const f = b && store.db.finds[str(b.id, 80)];
+      if (!f) return sendJson(res, { ok: false, message: 'Find not found.' }, 404);
+      if (!b.type) delete f.feedback;
+      else f.feedback = { type: FB_TYPES.includes(b.type) ? b.type : 'other', note: str(b.note, 300), at: new Date().toISOString() };
+      store.save();
+      return sendJson(res, { ok: true });
+    }
+    if (url.pathname === '/api/feedback' && req.method === 'GET') {
+      const list2 = Object.values(store.db.finds).filter(f => f.feedback)
+        .sort((a, b) => new Date(b.feedback.at) - new Date(a.feedback.at)).slice(0, Math.min(100, num(url.searchParams.get('limit')) || 40))
+        .map(f => ({ id: f.id, url: f.url, product: f.product, label: f.label, niche: f.niche, likes: f.likes, comments: f.comments, postedAt: f.postedAt, hook: f.hook, mistake: f.feedback.type, note: f.feedback.note, at: f.feedback.at }));
+      return sendJson(res, { ok: true, count: list2.length, feedback: list2 });
+    }
+
+    // Product notes: { id, notes }
+    if (url.pathname === '/api/note' && req.method === 'POST') {
+      const b = await readBody(req);
+      const f = b && store.db.finds[str(b.id, 80)];
+      if (!f) return sendJson(res, { ok: false, message: 'Find not found.' }, 404);
+      f.notes = str(b.notes, 2000); f.notesAt = new Date().toISOString();
+      store.save();
+      return sendJson(res, { ok: true });
     }
 
     // Product pictures the site saved

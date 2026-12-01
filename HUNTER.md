@@ -26,6 +26,7 @@ Banger Radar runs on Railway. It does NOT use Apify or any scraper. You are the 
 - Fully automatic: never stop to ask Gabriel anything during a hunt. Make your own call.
 
 ## How a hunt goes
+0. **Read Gabriel's corrections first:** `GET /api/feedback` lists finds he marked with a wrong label (not-banger, not-super, not-dropshipping, too-old, saturated, not-us + a note). Don't repeat those mistakes this hunt, and never re-post a find he marked.
 1. **Start on the next burner in turn** (1 → 2 → 3 → 1…) so activity is spread out.
 2. Scroll the Reels feed, then search the hook phrases:
    "concept vs result", "what people think we sell vs", "1980 vs 2026", "expectation vs reality", and "[audience] this is for you" (dog owners, cat owners, pet owners, Star Wars fans, girls, boys, men, women, moms, car guys, gamers).
@@ -35,7 +36,7 @@ Banger Radar runs on Railway. It does NOT use Apify or any scraper. You are the 
    - **📈 Rising, 🔥 Banger or 💎 Super Banger:** like it (save it too if it's a banger or super banger) and post it to Banger Radar.
 4. **No banger or rising video in 10 minutes → switch** to the next burner. Then finish on whichever burner is finding the most.
 5. **Limits so the burners don't look like bots:** at most about 15–20 likes per burner per hunt.
-6. **Re-check** the rising videos that are already on the site. If one now hits banger numbers, post it again with `"label":"banger"` (the site marks it upgraded). If it stalled, post it with `"label":"cooled"`.
+6. **Re-check** the 3–5 newest bangers and super bangers too (send fresh likes and comments: that builds the growth chart and the 🔥 heating-up badge). **Re-check** the rising videos that are already on the site. If one now hits banger numbers, post it again with `"label":"banger"` (the site marks it upgraded). If it stalled, post it with `"label":"cooled"`.
 7. Post the hunt report.
 
 ## Labels (age limits are hard rules)
@@ -73,10 +74,15 @@ fetch('/api/finds', { method: 'POST', headers: { 'Content-Type': 'application/js
     variants: ['Light-up cat harness', 'Reflective puffer vest'],
     saturation: '1 other page, no US ads seen', us: 'English caption, US store handle',
     handle: 'pawsyfinds', caption: '...', query: 'dog owners this is for you',
+    productKey: 'light-up dog raincoat',          // same generic name every time this product shows up, on any page (groups them)
+    productType: 'raincoat',                      // what the product is, used for the opportunity board
+    intent: 64, intentNote: 'lots of "LINK" comments', // % of the first ~25 comments asking to buy
     burner: 'burner 1'
   }] }) }).then(r => r.json())
 ```
 Sending the same reel again updates its numbers and growth.
+
+**Buying intent:** look at the first ~25 comments; count the ones that type the call-to-action word or ask for the link, price or where to buy. `intent` = that ÷ comments looked at × 100.
 
 **The hunt report** → `POST /api/hunt` (one per hunt; `slot` is the scheduled start in Eastern time)
 ```js

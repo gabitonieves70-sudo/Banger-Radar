@@ -24,8 +24,10 @@ const LABELS = ['super', 'banger', 'rising', 'cooled'];
 const RANK = { cooled: 0, rising: 1, banger: 2, super: 3 };
 const BURNERS = ['burner 1', 'burner 2', 'burner 3'];
 const HOUR = 36e5, DAY = 24 * HOUR;
+const ARCHIVE_DAYS = 7;   // finds move to the Archive after 7 days on the site (favorites never do)
 
 store.load();
+try { fs.mkdirSync(store.THUMBS, { recursive: true }); } catch {}
 
 // ---------- helpers ----------
 const num = v => { const n = Number(String(v ?? '').replace(/[, ]/g, '')); return isFinite(n) && n >= 0 ? Math.round(n) : 0; };
@@ -54,7 +56,8 @@ function upsert(raw, now) {
     id,
     platform: ['instagram', 'facebook', 'tiktok'].includes(String(raw.platform).toLowerCase()) ? String(raw.platform).toLowerCase() : (old?.platform || 'instagram'),
     url: str(raw.url, 400),
-    thumb: str(raw.thumb, 1500) || old?.thumb || '',
+    thumb: old?.thumb && old.thumb.startsWith('/thumbs/') ? old.thumb : '',
+    thumbSrc: (/^https?:\/\//.test(str(raw.thumb, 2000)) ? str(raw.thumb, 2000) : '') || old?.thumbSrc || '',
     product: str(raw.product, 120) || old?.product || 'Unnamed product',
     caption: str(raw.caption, 600) || old?.caption || '',
     handle: str(raw.handle, 60).replace(/^@/, '') || old?.handle || '',
@@ -73,6 +76,10 @@ function upsert(raw, now) {
     saturation: str(raw.saturation, 200) || old?.saturation || '',
     us: str(raw.us, 200) || old?.us || '',
     query: str(raw.query, 120) || old?.query || '',
+    productKey: str(raw.productKey, 80).toLowerCase() || old?.productKey || '',     // same product from different pages shares this
+    productType: str(raw.productType, 60).toLowerCase() || old?.productType || '',  // e.g. "projector", "costume"
+    intent: raw.intent != null && raw.intent !== '' ? Math.min(100, num(raw.intent)) : (old?.intent ?? null),  // % of comments asking to buy
+    intentNote: str(raw.intentNote, 200) || old?.intentNote || '',
     burner: old?.burner || burner,
     lastBurner: burner || old?.lastBurner || '',
     foundAt: old?.foundAt || new Date(now).toISOString(),
@@ -81,8 +88,83 @@ function upsert(raw, now) {
   f.history = [...(old?.history || []), { t: new Date(now).toISOString(), views: f.views, likes: f.likes, comments: f.comments, label }].slice(-12);
   if (old && RANK[label] > RANK[old.label] && label !== 'cooled' && old.label !== 'cooled') { f.upgradedAt = new Date(now).toISOString(); f.upgradedFrom = old.label; }
   store.db.finds[id] = f;
+  // Product picture: a picture sent directly (thumbData) is saved now; a picture link is downloaded in the background.
+  const data = String(raw.thumbData || '').match(/^data:image\/(jpeg|jpg|png|webp);base64,([A-Za-z0-9+/=]+)$/);
+  if (data && data[2].length < 2.8e6) saveThumb(id, Buffer.from(data[2], 'base64'), data[1]);
+  else if (!f.thumb || (raw.thumb && f.thumbSrc !== old?.thumbSrc)) queueThumb(id);
   return { id, isNew: !old, upgraded: !!f.upgradedAt && f.upgradedAt === f.updatedAt };
 }
+
+// ---------- product pictures ----------
+// Instagram picture links expire after a few hours, so the site keeps its own copy in /data/thumbs.
+function saveThumb(id, buf, type) {
+  const ext = type === 'png' ? 'png' : type === 'webp' ? 'webp' : 'jpg';
+  const file = `${id}.${ext}`;
+  try {
+    fs.writeFileSync(path.join(store.THUMBS, file), buf);
+    const f = store.db.finds[id];
+    if (f) { f.thumb = `/thumbs/${file}?v=${Date.now().toString(36)}`; store.save(); }
+    return true;
+  } catch (e) { console.error('[thumb] save failed', id, e.message); return false; }
+}
+
+async function getImage(src) {
+  const r = await fetch(src, { signal: AbortSignal.timeout(12000), headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124 Safari/537.36' } });
+  const type = (r.headers.get('content-type') || '').toLowerCase();
+  if (!r.ok || !type.startsWith('image/')) throw new Error(`not an image (${r.status} ${type})`);
+  const buf = Buffer.from(await r.arrayBuffer());
+  if (buf.length < 500 || buf.length > 4e6) throw new Error('bad size ' + buf.length);
+  return { buf, type: type.split('/')[1].split(';')[0] };
+}
+
+// Ask Instagram for the reel's cover picture, the same way link previews do.
+async function coverFromPage(url) {
+  const code = shortcode(url); if (!code) return '';
+  const r = await fetch(`https://www.instagram.com/reel/${code}/`, { signal: AbortSignal.timeout(12000), headers: { 'User-Agent': 'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)' } });
+  const html = await r.text();
+  const m = html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i) || html.match(/content=["']([^"']+)["'][^>]+property=["']og:image["']/i);
+  return m ? m[1].replace(/&amp;/g, '&') : '';
+}
+
+const thumbQueue = [];
+let thumbBusy = false;
+function queueThumb(id) { if (!thumbQueue.includes(id)) thumbQueue.push(id); runThumbs(); }
+async function runThumbs() {
+  if (thumbBusy) return; thumbBusy = true;
+  while (thumbQueue.length) {
+    const id = thumbQueue.shift(), f = store.db.finds[id];
+    if (!f || (f.thumbTries || 0) >= 4) continue;
+    f.thumbTries = (f.thumbTries || 0) + 1; f.thumbTriedAt = new Date().toISOString();
+    let ok = false;
+    for (const src of [f.thumbSrc, 'PAGE']) {
+      if (!src) continue;
+      try {
+        const link = src === 'PAGE' ? await coverFromPage(f.url) : src;
+        if (!link) continue;
+        const { buf, type } = await getImage(link);
+        ok = saveThumb(id, buf, type);
+        if (ok) { f.thumbTries = 0; break; }
+      } catch (e) { console.log('[thumb]', id, src === 'PAGE' ? 'page' : 'link', e.message); }
+    }
+    store.save();
+    await new Promise(r => setTimeout(r, 2500));   // go slow, be polite
+  }
+  thumbBusy = false;
+}
+
+// Fill in pictures for finds that don't have one yet (newest first), shortly after start and every 6 hours.
+function backfillThumbs() {
+  const now = Date.now();
+  Object.values(store.db.finds)
+    .filter(f => !f.thumb && (f.thumbTries || 0) < 4 && (f.fav || !isArchived(f, now)))
+    .sort((a, b) => new Date(b.foundAt) - new Date(a.foundAt))
+    .slice(0, 300).forEach(f => queueThumb(f.id));
+}
+setTimeout(backfillThumbs, 15000);
+setInterval(backfillThumbs, 6 * HOUR).unref();
+
+// ---------- archive ----------
+const isArchived = (f, now) => !f.fav && now - new Date(f.foundAt).getTime() > ARCHIVE_DAYS * DAY;
 
 // A rising video that hasn't been updated in 24h and is over a day old has "cooled off".
 function withLiveLabel(f, now) {
@@ -93,14 +175,17 @@ function withLiveLabel(f, now) {
 
 function payload(demo) {
   const now = Date.now();
-  const finds = demo ? demoFinds(now) : Object.values(store.db.finds).map(f => withLiveLabel(f, now));
+  const all = demo ? demoFinds(now) : Object.values(store.db.finds).map(f => withLiveLabel(f, now));
+  const finds = all.filter(f => f.fav || !isArchived(f, now)).map(f => ({ ...f, archived: !!(f.fav && now - new Date(f.foundAt).getTime() > ARCHIVE_DAYS * DAY), history: (f.history || []).slice(-6) }));
   const hunts = demo ? [] : store.db.hunts.slice(-150);   // demo hunts are made in the browser
   return {
     finds,
     hunts,
     schedule: SCHEDULE,
     demo: !!demo,
-    server: { writesEnabled: !!HUNT_KEY, onVolume: store.onVolume(), total: Object.keys(store.db.finds).length }
+    archiveDays: ARCHIVE_DAYS,
+    server: { writesEnabled: !!HUNT_KEY, onVolume: store.onVolume(), total: all.length,
+      archived: all.filter(f => isArchived(f, now)).length, favorites: all.filter(f => f.fav).length }
   };
 }
 
@@ -108,10 +193,10 @@ function sendJson(res, obj, code = 200) {
   res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
   res.end(JSON.stringify(obj));
 }
-function readBody(req) {
+function readBody(req, max = 2e6) {
   return new Promise(resolve => {
     let b = '';
-    req.on('data', c => { b += c; if (b.length > 2e6) req.destroy(); });
+    req.on('data', c => { b += c; if (b.length > max) req.destroy(); });
     req.on('end', () => { try { resolve(JSON.parse(b || '{}')); } catch { resolve(null); } });
   });
 }
@@ -130,7 +215,7 @@ const server = http.createServer(async (req, res) => {
     // Claude sends finds here after (or during) a hunt. Body: { finds: [ {...}, ... ] } or one find.
     if (url.pathname === '/api/finds' && req.method === 'POST') {
       if (!authed(req, res)) return;
-      const body = await readBody(req);
+      const body = await readBody(req, 8e6);
       if (!body) return sendJson(res, { ok: false, message: 'Body must be JSON.' }, 400);
       const items = Array.isArray(body.finds) ? body.finds : Array.isArray(body) ? body : [body];
       const now = Date.now();
@@ -183,6 +268,67 @@ const server = http.createServer(async (req, res) => {
       store.db.hunts = store.db.hunts.slice(-150);
       store.save();
       return sendJson(res, { ok: true });
+    }
+
+    // Archive: finds older than 7 days on the site (not favorites). ?q= search, ?niche=, ?limit=
+    if (url.pathname === '/api/archive' && req.method === 'GET') {
+      const now = Date.now(), q = str(url.searchParams.get('q'), 80).toLowerCase(), niche = str(url.searchParams.get('niche'), 60);
+      const limit = Math.min(500, num(url.searchParams.get('limit')) || 120);
+      const all = url.searchParams.has('demo') ? demoFinds(now) : Object.values(store.db.finds);
+      let list2 = all.filter(f => isArchived(f, now))
+        .filter(f => (!niche || niche === 'all' || f.niche === niche) && (!q || [f.product, f.niche, f.audience, f.hook, f.handle, f.caption].join(' ').toLowerCase().includes(q)))
+        .sort((a, b) => new Date(b.foundAt) - new Date(a.foundAt));
+      const total = list2.length;
+      return sendJson(res, { total, finds: list2.slice(0, limit).map(f => ({ ...f, history: (f.history || []).slice(-6) })), niches: [...new Set(all.filter(f => isArchived(f, now)).map(f => f.niche).filter(Boolean))].sort() });
+    }
+
+    // Favorites: { id, fav:true|false } or { ids:[...], fav:true }. Favorites never get archived.
+    if (url.pathname === '/api/fav' && req.method === 'POST') {
+      const b = await readBody(req);
+      if (!b) return sendJson(res, { ok: false, message: 'Body must be JSON.' }, 400);
+      const ids = (Array.isArray(b.ids) ? b.ids : [b.id]).map(x => str(x, 80)).filter(Boolean).slice(0, 500);
+      let changed = 0;
+      for (const id of ids) { const f = store.db.finds[id]; if (!f) continue; f.fav = !!b.fav; f.favAt = b.fav ? new Date().toISOString() : undefined; changed++; if (b.fav && !f.thumb) queueThumb(id); }
+      if (changed) store.save();
+      return sendJson(res, { ok: true, changed });
+    }
+
+    // Wrong label: { id, type, note } (type null clears it). The bot reads GET /api/feedback before each hunt.
+    const FB_TYPES = ['not-banger', 'not-super', 'not-dropshipping', 'too-old', 'saturated', 'not-us', 'other'];
+    if (url.pathname === '/api/feedback' && req.method === 'POST') {
+      const b = await readBody(req);
+      const f = b && store.db.finds[str(b.id, 80)];
+      if (!f) return sendJson(res, { ok: false, message: 'Find not found.' }, 404);
+      if (!b.type) delete f.feedback;
+      else f.feedback = { type: FB_TYPES.includes(b.type) ? b.type : 'other', note: str(b.note, 300), at: new Date().toISOString() };
+      store.save();
+      return sendJson(res, { ok: true });
+    }
+    if (url.pathname === '/api/feedback' && req.method === 'GET') {
+      const list2 = Object.values(store.db.finds).filter(f => f.feedback)
+        .sort((a, b) => new Date(b.feedback.at) - new Date(a.feedback.at)).slice(0, Math.min(100, num(url.searchParams.get('limit')) || 40))
+        .map(f => ({ id: f.id, url: f.url, product: f.product, label: f.label, niche: f.niche, likes: f.likes, comments: f.comments, postedAt: f.postedAt, hook: f.hook, mistake: f.feedback.type, note: f.feedback.note, at: f.feedback.at }));
+      return sendJson(res, { ok: true, count: list2.length, feedback: list2 });
+    }
+
+    // Product notes: { id, notes }
+    if (url.pathname === '/api/note' && req.method === 'POST') {
+      const b = await readBody(req);
+      const f = b && store.db.finds[str(b.id, 80)];
+      if (!f) return sendJson(res, { ok: false, message: 'Find not found.' }, 404);
+      f.notes = str(b.notes, 2000); f.notesAt = new Date().toISOString();
+      store.save();
+      return sendJson(res, { ok: true });
+    }
+
+    // Product pictures the site saved
+    const tm = url.pathname.match(/^\/thumbs\/([\w-]+\.(jpg|png|webp))$/);
+    if (tm && req.method === 'GET') {
+      return fs.readFile(path.join(store.THUMBS, tm[1]), (err, data) => {
+        if (err) { res.writeHead(404); return res.end('Not found'); }
+        res.writeHead(200, { 'Content-Type': tm[2] === 'jpg' ? 'image/jpeg' : 'image/' + tm[2], 'Cache-Control': 'public, max-age=604800' });
+        res.end(data);
+      });
     }
 
     if (url.pathname === '/health') return sendJson(res, { ok: true });

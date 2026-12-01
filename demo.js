@@ -47,22 +47,47 @@ const more = [
   saturation: '1-2 pages', us: 'English caption, US comments', variants: ['Bundle of 2', 'Color variant']
 }));
 raw.push(...more);
+// Some older finds for the Archive page, and a few favorites.
+const old = [
+  ['Pumpkin spice candle warmer', 'banger', 81, 9, 'Home'], ['Halloween fog pumpkin', 'super', 95, 10, 'Holiday'],
+  ['Dog raincoat with hood', 'banger', 79, 11, 'Dogs'], ['Kids volcano night light', 'rising', 68, 12, 'Kids'],
+  ['Cat tunnel bed', 'banger', 77, 8, 'Cats'], ['Car trunk organizer', 'banger', 74, 13, 'Car']
+].map(([product, label, score, days, niche]) => ({ product, label, score, h: days * 24 + 20, foundDays: days, views: 150000, likes: 12000, comments: 700, shares: 4000, niche,
+  audience: 'Gift buyers', hook: 'Concept vs result', handle: 'oldfinds.shop', burner: 'burner 2', why: 'Was strong last week.', saturation: '2 pages', us: 'US comments', variants: [] }));
+old[0].fav = true;
+raw.push(...old);
+raw[1].fav = true; raw[3].fav = true;
+
+// Same product from a second page (to show grouping), plus product types.
+raw.push({ product: 'Dog paw cleaner cup', label: 'rising', score: 72, h: 9, views: 210000, likes: 6400, comments: 520, shares: 3900, niche: 'Dogs', audience: 'Dog owners', hook: 'Every dog owner needs this', handle: 'pawpatrolshop', burner: 'burner 3', why: 'Second page running the paw cup, also climbing.', saturation: '2 pages', us: 'US comments' });
+const TYPE = { 'raincoat':'raincoat','hammock':'bed','projector':'projector','halo':'phone mount','chopsticks':'utensil','bottle':'bottle','warmer':'warmer','shower':'shower head','cup':'cleaner','waffle':'kitchen tool','walkie':'toy','organizer':'organizer','brush':'brush','curler':'beauty tool','humidifier':'humidifier','roller':'lint roller','spine':'cable organizer','thermometer':'thermometer','lights':'lights','mug':'mug','pumpkin':'decor','bed':'bed','light':'night light' };
+const typeOf = p => { const w = p.toLowerCase().split(/\s+/); for (let i = w.length - 1; i >= 0; i--) for (const k in TYPE) if (w[i].startsWith(k)) return TYPE[k]; return w[w.length - 1]; };
+const QUERIES = ['concept vs result', 'what people think we sell vs', 'dog owners this is for you', 'reels feed', 'every mom needs this', '1980 vs 2026', 'gamers this is for you', 'expectation vs reality'];
 
 function demoFinds(now) {
-  return raw.map((r, i) => ({
-    id: 'demo_' + i, platform: 'instagram', url: 'https://www.instagram.com/reel/DEMO' + (1000 + i) + '/', thumb: '',
-    product: r.product, caption: r.hook + ' 🔥 #fyp #musthave', handle: r.handle,
-    postedAt: new Date(now - r.h * H).toISOString(), views: r.views, likes: r.likes, comments: r.comments, shares: r.shares,
-    label: r.label, score: r.score, niche: r.niche, audience: r.audience, hook: r.hook, why: r.why,
-    variants: r.variants || [], saturation: r.saturation, us: r.us, query: r.hook.toLowerCase(),
-    burner: r.burner, lastBurner: r.burner,
-    foundAt: new Date(now - Math.min(r.h, 6) * H + i * 6e5).toISOString(), updatedAt: new Date(now - i * 9e5).toISOString(),
-    upgradedAt: r.up ? new Date(now - 2 * H).toISOString() : undefined,
-    history: [
-      { t: new Date(now - 6 * H).toISOString(), views: Math.round(r.views * 0.55), likes: Math.round(r.likes * 0.55), comments: Math.round(r.comments * 0.5) },
-      { t: new Date(now).toISOString(), views: r.views, likes: r.likes, comments: r.comments }
-    ]
-  }));
+  return raw.map((r, i) => {
+    const pts = 5, hist = [];
+    for (let k = 0; k < pts; k++) {
+      const f = 0.35 + 0.65 * Math.pow(k / (pts - 1), r.label === 'cooled' ? 0.4 : 1.6 - (i % 3) * 0.3);
+      hist.push({ t: new Date(now - (pts - 1 - k) * 5 * H).toISOString(), views: Math.round(r.views * f), likes: Math.round(r.likes * f), comments: Math.round(r.comments * f), label: r.label });
+    }
+    return {
+      id: 'demo_' + i, platform: 'instagram', url: 'https://www.instagram.com/reel/DEMO' + (1000 + i) + '/', thumb: '',
+      product: r.product, caption: r.hook + ' — Comment LINK if you want one 🔥', handle: r.handle,
+      postedAt: new Date(now - r.h * H).toISOString(), views: r.views, likes: r.likes, comments: r.comments, shares: r.shares,
+      label: r.label, score: r.score, niche: r.niche, audience: r.audience, hook: r.hook, why: r.why,
+      variants: r.variants || [], saturation: r.saturation, us: r.us, query: QUERIES[i % QUERIES.length],
+      productKey: r.product.toLowerCase(), productType: typeOf(r.product),
+      intent: [72, 41, 58, 23, 66, 35, 80, 49][i % 8], intentNote: 'Lots of "LINK" and "how much?" comments',
+      burner: r.burner, lastBurner: r.burner,
+      foundAt: new Date(r.foundDays ? now - r.foundDays * 24 * H : now - Math.min(r.h, 6) * H - (i % 7) * 20 * H + i * 6e5).toISOString(),
+      updatedAt: new Date(now - i * 9e5).toISOString(), fav: !!r.fav,
+      upgradedAt: r.up ? new Date(now - 2 * H).toISOString() : undefined,
+      feedback: i === 6 ? { type: 'not-banger', note: 'Comments are mostly tags, not buyers', at: new Date(now - 3 * H).toISOString() } : undefined,
+      notes: i === 0 ? 'Ordered sample from supplier, $6.20 + $3 ship. Arrives Friday.' : i === 1 ? 'Test with dog-mom angle first' : '',
+      history: hist
+    };
+  });
 }
 
 module.exports = { demoFinds };

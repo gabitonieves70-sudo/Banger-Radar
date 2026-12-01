@@ -89,7 +89,7 @@ header{position:sticky;top:0;z-index:30;background:rgba(10,7,20,.8);backdrop-fil
 .card.super .thumb{background:linear-gradient(150deg,#4a3410,#1a1024)}
 .card.banger .thumb{background:linear-gradient(150deg,#3a1336,#140d22)}
 .card.rising .thumb{background:linear-gradient(150deg,#0f2a3a,#110e22)}
-.thumb img{width:100%;height:100%;object-fit:cover;display:block;position:relative}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .thumb .ph{position:absolute;inset:0;display:grid;place-items:center;font-size:58px}
 .thumb::after{content:"";position:absolute;inset:auto 0 0 0;height:55%;background:linear-gradient(transparent,rgba(10,7,20,.92));pointer-events:none}
 .badge{position:absolute;z-index:2;font-size:11px;font-weight:800;padding:5px 9px;border-radius:8px;letter-spacing:.5px;backdrop-filter:blur(8px)}
@@ -207,6 +207,79 @@ footer{color:var(--faint);font-size:12px;text-align:center;padding:0 0 30px}
 .cbtns{display:grid;grid-template-columns:1fr 1fr 38px;gap:8px}
 .cbtns .btn,.cbtns .copy{width:100%}
 .b-copy{right:10px;top:42px;padding:6px 9px;cursor:pointer;background:rgba(10,7,20,.7);border:1px solid rgba(255,255,255,.18);color:#fff}
+/* v4 */
+.cbtns{grid-template-columns:1fr 1fr}
+.cbtns{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.cbtns.r2{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 34px 34px;gap:6px;margin-top:6px}
+.cbtns.r2 .btn,.cbtns.r2 .copy{padding:9px 6px;font-size:12px}.cbtns.r2 .flag,.cbtns.r2 .star{width:34px}
+.cbtns .btn,.cbtns .copy{overflow:hidden;text-overflow:ellipsis}
+.btn.ig{background:linear-gradient(135deg,#7a2cf0,#e1306c 60%,#f77737);border-color:transparent;color:#fff}
+.btn.cl{background:rgba(139,92,246,.16);border-color:rgba(139,92,246,.5);color:#ddd0ff}
+.flag{width:38px;height:38px;border-radius:11px;background:var(--s2);border:1px solid var(--line);display:grid;place-items:center;font-size:14px;flex:none;color:var(--dim)}
+.flag.on{color:var(--bad);border-color:rgba(255,77,109,.5)}
+.spk{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--dim)}.spk svg{flex:none}.spk b{color:var(--text)}
+.spk .up{color:var(--good)}.spk .dn{color:var(--faint)}
+.b-heat{left:10px;top:40px;background:linear-gradient(135deg,#ff7a18,#ff3d9a);color:#fff;font-weight:800}
+.intent{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;font-size:11.5px;color:var(--dim)}
+.intent .m{height:7px;border-radius:9px;background:var(--s3);overflow:hidden}.intent .m i{display:block;height:100%;border-radius:9px}
+.intent b{color:var(--text)}
+.tagrow{display:flex;gap:6px;flex-wrap:wrap}
+.tg{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--s3);color:#dcd8f0;border:1px solid var(--line2)}
+.tg.grp{background:rgba(34,228,240,.12);border-color:rgba(34,228,240,.4);color:#bff6fb}
+.tg.bad{background:rgba(255,77,109,.12);border-color:rgba(255,77,109,.45);color:#ffb3c1}
+.tg.note{background:rgba(255,209,102,.1);border-color:rgba(255,209,102,.4);color:#ffe3a3}
+.toggle{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--dim);padding:6px 0;cursor:pointer;user-select:none}
+.toggle input{appearance:auto;-webkit-appearance:checkbox;accent-color:var(--pink);width:17px;height:17px;padding:0;border-radius:4px;flex:none}
+.modal{position:fixed;inset:0;z-index:80;background:rgba(5,3,12,.82);display:none;place-items:center;padding:16px}
+.modal.on{display:grid}
+.modal .box{width:min(420px,100%);background:var(--s1);border:1px solid var(--line2);border-radius:20px;overflow:hidden}
+.modal .mh{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.modal iframe{display:block;width:100%;height:min(72vh,680px);border:0;background:#000}
+.modal .mf{display:flex;gap:8px;padding:10px 14px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;padding:12px 14px;border-radius:13px;background:var(--s2);border:1px solid var(--line);font-size:14px;font-weight:650}
+.opt small{display:block;color:var(--dim);font-weight:500;font-size:12px;margin-top:2px}
+.opt.on{border-color:var(--bad);background:rgba(255,77,109,.1)}
+textarea.notes{width:100%;min-height:110px;resize:vertical;border-radius:13px;background:var(--s2);border:1px solid var(--line);color:var(--text);padding:11px 12px;font:inherit;font-size:14px}
+.card2{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.cards2{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+.card2 h3{font-size:14px;font-weight:800;margin-bottom:10px;display:flex;justify-content:space-between;gap:8px}
+.card2 h3 small{color:var(--faint);font-weight:600;font-size:12px}
+.bars{display:flex;align-items:flex-end;gap:8px;height:130px;padding-top:6px}
+.bars .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;justify-content:flex-end}
+.bars .stk{width:100%;max-width:38px;display:flex;flex-direction:column-reverse;border-radius:7px;overflow:hidden;background:var(--s2)}
+.bars .col span{font-size:11px;color:var(--faint)}.bars .col b{font-size:12px}
+.heat{width:100%;border-collapse:separate;border-spacing:4px;font-size:12px}
+.heat th{color:var(--faint);font-weight:600;text-align:center;font-size:11px}
+.heat td{height:30px;border-radius:7px;text-align:center;font-weight:700}
+.heat td.nm{text-align:left;font-weight:650;white-space:nowrap;padding-right:6px;color:#dcd8f0}
+.big3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.big3 div{background:var(--s2);border:1px solid var(--line);border-radius:13px;padding:11px}
+.big3 b{display:block;font-size:19px}.big3 span{font-size:11.5px;color:var(--dim)}
+.hl{display:grid;gap:7px}
+.hl .r{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:center;background:var(--s2);border:1px solid var(--line);border-radius:12px;padding:9px 11px;font-size:13px}
+.hl .r em{font-style:normal;color:var(--faint);font-weight:800}
+.hl .r small{display:block;color:var(--dim);font-size:11.5px}
+.hl .r .w{height:5px;border-radius:5px;background:linear-gradient(90deg,var(--pink),var(--amber));margin-top:5px}
+.bh{display:grid;gap:8px}
+.bh .r{background:var(--s2);border:1px solid var(--line);border-radius:13px;padding:11px 12px}
+.bh .top{display:flex;align-items:center;gap:8px;font-weight:750}
+.bh .g4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px;font-size:11px;color:var(--dim)}
+.bh .g4 b{display:block;color:var(--text);font-size:15px}
+.dotc{width:10px;height:10px;border-radius:50%;flex:none}
+.sea{display:grid;gap:10px}
+.sea .r{display:grid;grid-template-columns:64px 1fr;gap:12px;background:var(--s2);border:1px solid var(--line);border-radius:14px;padding:12px}
+.sea .dt{text-align:center;border-radius:11px;background:var(--s3);padding:8px 4px}
+.sea .dt b{display:block;font-size:20px}.sea .dt span{font-size:11px;color:var(--dim)}
+.sea .st{font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:999px;display:inline-block;margin-top:6px}
+.st.now{background:rgba(255,61,154,.18);color:#ff9ccc;border:1px solid rgba(255,61,154,.5)}
+.st.soon{background:rgba(255,209,102,.12);color:#ffe3a3;border:1px solid rgba(255,209,102,.45)}
+.st.later{background:var(--s3);color:var(--dim);border:1px solid var(--line2)}
+.gap{display:grid;gap:10px}
+.gap .r{background:var(--s2);border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:6px}
+.gap .ar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13.5px}
+.gap .open{color:var(--good);font-weight:800}.gap .taken{color:var(--faint);font-weight:700}
+.chart{width:100%;height:auto;display:block}
 .tbl{width:100%;border-collapse:collapse;font-size:12.5px}
 .tbl th{text-align:left;color:var(--faint);font-weight:600;padding:6px 6px;border-bottom:1px solid var(--line)}
 .tbl td{padding:8px 6px;border-bottom:1px solid var(--line)}
@@ -218,6 +291,12 @@ footer{color:var(--faint);font-size:12px;text-align:center;padding:0 0 30px}
 .vs{font-size:10.5px;color:var(--faint)}.vs.up{color:var(--good)}.vs.dn{color:var(--bad)}
 .weekt{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;padding:12px 0 4px}
 @media(max-width:860px){.weekt{grid-template-columns:repeat(3,1fr)}}
+.navrow .nav{overflow-x:auto;scrollbar-width:none}.navrow .nav::-webkit-scrollbar{display:none}
+@media(max-width:760px){.navrow .nav a{padding:8px 10px;font-size:12.5px}}
+.thumb img{position:absolute;inset:0;z-index:1}
+.arch{font-size:11px;color:var(--faint);display:inline-flex;align-items:center;gap:5px}
+.arch.soon{color:var(--amber)}
+.mline{color:var(--dim);font-size:12.5px;padding-top:10px}.mline a{color:var(--cyan)}
 .lbl{font-size:12px;color:var(--faint);font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding-top:14px}
 </style>
 </head>
@@ -240,6 +319,9 @@ footer{color:var(--faint);font-size:12px;text-align:center;padding:0 0 30px}
   <section class="page" id="pg-home">
     <div class="tiles" id="tiles"></div>
     <div class="duo" id="homeHunts"></div>
+    <div class="mline" id="homeLine"></div>
+    <div class="shead"><h2>🔥 Heating up right now</h2><a href="#finds" data-sort="heat">See all →</a></div>
+    <div class="grid" id="trending"></div>
     <div class="shead"><h2>💎 Best super bangers</h2><a href="#finds" data-v2="super">See all →</a></div>
     <div class="grid" id="bestSuper"></div>
     <div class="shead"><h2>🔥 Best bangers</h2><a href="#finds" data-v2="banger">See all →</a></div>
@@ -264,10 +346,60 @@ footer{color:var(--faint);font-size:12px;text-align:center;padding:0 0 30px}
           <option value="views">Most views</option>
           <option value="comments">Most comments</option>
           <option value="posted">Newest posted</option>
+          <option value="heat">Heating up (likes/hr now)</option>
+          <option value="intent">Most buying intent</option>
         </select>
       </div>
+      <label class="toggle"><input type="checkbox" id="fGroup"> 🧩 Group the same product (one card per product, shows how many pages run it)</label>
     </div>
     <div class="grid" id="grid"></div>
+    <div style="height:40px"></div>
+  </section>
+
+  <!-- FAVORITES -->
+  <section class="page" id="pg-favs">
+    <div class="ptitle"><h1>⭐ Favorites</h1><p>Videos you starred. They stay here until you un-star them and never get archived.</p></div>
+    <div class="bar"><div class="filters" style="grid-template-columns:2fr 1fr">
+      <input class="search" id="fq" placeholder="Search favorites…">
+      <select id="fsort"><option value="fav">Recently starred</option><option value="score">Highest banger %</option><option value="found">Newest found</option></select>
+    </div></div>
+    <div class="grid" id="favGrid"></div>
+    <div style="height:40px"></div>
+  </section>
+
+  <!-- ARCHIVE -->
+  <section class="page" id="pg-archive">
+    <div class="ptitle"><h1>🗄️ Archive</h1><p>Finds move here automatically after 7 days on the site. Star one to keep it in Favorites.</p></div>
+    <div class="bar"><div class="filters" style="grid-template-columns:2fr 1fr">
+      <input class="search" id="aq" placeholder="Search old finds: product, niche, hook…">
+      <select id="aniche"><option value="all">All niches</option></select>
+    </div></div>
+    <div class="mline" id="acount"></div>
+    <div class="grid" id="archGrid" style="padding-top:10px"></div>
+    <div style="height:40px"></div>
+  </section>
+
+  <!-- INSIGHTS -->
+  <section class="page" id="pg-insights">
+    <div class="ptitle"><h1>📊 Insights</h1><p>The last 7 days: what the bot found, which niches and hooks are hot, and how each burner is doing.</p></div>
+    <div class="shead"><h2>🗓️ Weekly report</h2></div>
+    <div class="cards2" id="report"></div>
+    <div class="shead"><h2>🌡️ Niche heatmap</h2><span style="color:var(--faint);font-size:12px">bangers + super bangers found per niche per day</span></div>
+    <div class="card2" style="overflow-x:auto" id="heatmap"></div>
+    <div class="shead"><h2>🏆 Hook leaderboard</h2><span style="color:var(--faint);font-size:12px">which searches and hooks lead to bangers</span></div>
+    <div class="cards2" id="hooks"></div>
+    <div class="shead"><h2>🧑‍🚀 Burner health</h2></div>
+    <div class="cards2" id="burners"></div>
+    <div style="height:40px"></div>
+  </section>
+
+  <!-- PLAN -->
+  <section class="page" id="pg-plan">
+    <div class="ptitle"><h1>🧭 Plan</h1><p>What to test next: upcoming gift seasons, and versions of winning products nobody is running yet.</p></div>
+    <div class="shead"><h2>🎯 Opportunity board</h2><span style="color:var(--faint);font-size:12px">a version is winning, the other version isn’t out yet</span></div>
+    <div class="gap" id="gaps"></div>
+    <div class="shead"><h2>📅 Season calendar</h2><span style="color:var(--faint);font-size:12px">start testing before the rush</span></div>
+    <div class="sea" id="seasons"></div>
     <div style="height:40px"></div>
   </section>
 
@@ -292,6 +424,7 @@ footer{color:var(--faint);font-size:12px;text-align:center;padding:0 0 30px}
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer"></aside>
 <div class="toast" id="toast"></div>
+<div class="modal" id="watch"><div class="box"><div class="mh"><b style="flex:1" id="wTitle">Watch</b><button class="x" data-wclose>✕</button></div><iframe id="wFrame" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe><div class="mf" id="wFoot"></div></div></div>
 
 <script>
 const $ = s => document.querySelector(s);
@@ -307,8 +440,9 @@ const LABEL = { super:['💎 SUPER BANGER','var(--amber)'], banger:['🔥 BANGER
 const MIN = 6e4;
 
 let D = { finds: [], hunts: [], schedule: null, server: {} };
-let view = 'all', saved = ls.get('br_saved3', {}), SL = [];
-const PAGES = [['home','🏠 Home'],['finds','🎬 Finds'],['hunts','🛰️ Hunts']];
+let view = 'all', SL = [], ARCH = { finds: [], total: 0 };
+const CUR = () => D.finds.filter(f => !f.archived);   // finds still on the main pages (under 7 days on the site)
+const PAGES = [['home','🏠 Home'],['finds','🎬 Finds'],['favs','⭐ Favorites'],['insights','📊 Insights'],['plan','🧭 Plan'],['hunts','🛰️ Hunts'],['archive','🗄️ Archive']];
 const page = () => { const h = location.hash.slice(1); return PAGES.some(p => p[0] === h) ? h : 'home'; };
 function showPage() {
   const cur = page();
@@ -316,6 +450,8 @@ function showPage() {
   $('#nav1').innerHTML = nav; $('#nav2').innerHTML = nav;
   document.querySelectorAll('.page').forEach(el => el.classList.toggle('on', el.id === 'pg-' + cur));
   window.scrollTo(0, 0);
+  if (cur === 'archive' && D.schedule) loadArchive();
+  if (cur === 'favs' && D.schedule) renderFavs();
 }
 window.addEventListener('hashchange', showPage);
 
@@ -341,6 +477,51 @@ function stats(f) {
     isNew: hrsSince(f.foundAt) < 6, justUp: f.upgradedAt && hrsSince(f.upgradedAt) < 12
   };
 }
+
+// ---------- v4 helpers ----------
+const CLONER = 'https://claude.ai/artifact/RNwnugyhFXD2TtvwcGvvv7';
+// Growth between re-checks: likes per hour now vs the check before, and whether it's speeding up.
+function growth(f) {
+  const h = (f.history || []).filter(x => x && x.t && x.likes != null);
+  if (h.length < 2) return { lph: 0, cph: 0, prev: 0, heat: false, pts: h };
+  const rate = (a, b, k) => (b[k] - a[k]) / Math.max(0.25, (new Date(b.t) - new Date(a.t)) / 36e5);
+  const a = h[h.length - 2], b = h[h.length - 1];
+  const lph = Math.max(0, rate(a, b, 'likes')), cph = Math.max(0, rate(a, b, 'comments'));
+  const prev = h.length >= 3 ? Math.max(0, rate(h[h.length - 3], a, 'likes')) : 0;
+  const heat = f.label !== 'cooled' && lph >= 200 && hrsSince(b.t) < 30 && (h.length < 3 ? lph > (f.likes / Math.max(1, hrsSince(f.postedAt || f.foundAt))) : lph > prev * 1.2);
+  return { lph, cph, prev, heat, pts: h };
+}
+function spark(pts, key = 'likes', w = 110, hgt = 28, color = 'var(--pink)') {
+  if (!pts || pts.length < 2) return '';
+  const t0 = new Date(pts[0].t), t1 = new Date(pts[pts.length - 1].t), span = Math.max(1, t1 - t0);
+  const vs = pts.map(p => p[key] || 0), lo = Math.min(...vs), hi = Math.max(...vs), r = Math.max(1, hi - lo);
+  const xy = pts.map(p => [((new Date(p.t) - t0) / span) * (w - 4) + 2, hgt - 3 - ((p[key] || 0) - lo) / r * (hgt - 6)]);
+  const d = xy.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join(' ');
+  const last = xy[xy.length - 1];
+  return `<svg width="${w}" height="${hgt}" viewBox="0 0 ${w} ${hgt}"><path d="${d} L${last[0]} ${hgt} L2 ${hgt} Z" fill="${color}" opacity=".13"/><path d="${d}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${last[0]}" cy="${last[1]}" r="2.8" fill="${color}"/></svg>`;
+}
+function bigChart(pts) {
+  if (!pts || pts.length < 2) return '<p style="color:var(--dim)">The chart fills in after the bot re-checks this video (it re-checks finds during each hunt).</p>';
+  const W = 460, H = 170, L = 8, R = 8, T = 12, B = 26;
+  const t0 = new Date(pts[0].t), t1 = new Date(pts[pts.length - 1].t), span = Math.max(1, t1 - t0);
+  const X = p => L + (new Date(p.t) - t0) / span * (W - L - R);
+  const line = (k, c) => { const hi = Math.max(1, ...pts.map(p => p[k] || 0)); const Y = p => T + (1 - (p[k] || 0) / hi) * (H - T - B);
+    return `<path d="${pts.map((p, i) => (i ? 'L' : 'M') + X(p).toFixed(1) + ' ' + Y(p).toFixed(1)).join(' ')}" fill="none" stroke="${c}" stroke-width="${k === 'likes' ? 3.5 : 2}" ${k === 'comments' ? 'stroke-dasharray="6 5"' : ''} stroke-linejoin="round"/>` + pts.map(p => `<circle cx="${X(p).toFixed(1)}" cy="${Y(p).toFixed(1)}" r="3.5" fill="${c}"><title>${fmt(p[k])} ${k}</title></circle>`).join(''); };
+  const lab = p => new Date(p.t).toLocaleString('en-US', { timeZone: 'America/New_York', weekday: 'short', hour: 'numeric' });
+  const ticks = [pts[0], pts[Math.floor(pts.length / 2)], pts[pts.length - 1]];
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}">${[0, .5, 1].map(g => `<line x1="${L}" x2="${W - R}" y1="${T + g * (H - T - B)}" y2="${T + g * (H - T - B)}" stroke="var(--line)"/>`).join('')}
+    ${line('likes', 'var(--pink)')}${line('comments', 'var(--cyan)')}
+    ${ticks.map((p, i) => `<text x="${X(p)}" y="${H - 6}" fill="var(--faint)" font-size="11" text-anchor="${i === 0 ? 'start' : i === 2 ? 'end' : 'middle'}">${lab(p)}</text>`).join('')}</svg>
+    <div class="tagrow" style="margin-top:6px"><span class="tg" style="color:var(--pink2)">● likes</span><span class="tg" style="color:var(--cyan)">┅ comments</span><span class="tg">each line is scaled to its own max</span></div>`;
+}
+const pkey = f => (f.productKey || f.product || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+let GROUPS = new Map();
+function buildGroups() { GROUPS = new Map(); for (const f of D.finds) { const k = pkey(f); if (!k) continue; if (!GROUPS.has(k)) GROUPS.set(k, []); GROUPS.get(k).push(f); } }
+const pagesFor = f => { const g = GROUPS.get(pkey(f)) || [f]; return new Set(g.map(x => (x.handle || x.id).toLowerCase())).size; };
+const igCode = url => (String(url || '').match(/instagram\.com\/(?:[^/]+\/)?(?:reel|reels|p|tv)\/([A-Za-z0-9_-]+)/) || [])[1];
+const FLAGS = [['not-banger', '🙅 Not really a banger', 'Numbers aren’t good enough, or it’s already dying'], ['not-dropshipping', '🚫 Not a dropshipping video', 'Brand ad, meme, influencer or no product to sell'], ['not-super', '💎 Not a super banger', 'Should be a regular banger'], ['too-old', '⏳ Too old', 'Posted longer ago than the label allows'], ['saturated', '🧱 Already saturated', 'Lots of pages already run it'], ['not-us', '🌎 Not a US audience', 'Comments are mostly outside the US']];
+const FLAGTXT = Object.fromEntries(FLAGS.map(f => [f[0], f[1]]));
+const intentColor = v => v >= 60 ? 'var(--good)' : v >= 35 ? 'var(--amber)' : 'var(--cool)';
 
 // ---------- Eastern-time schedule ----------
 const NYF = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
@@ -391,6 +572,7 @@ function demoHunts() {
     n++;
     if (n === 4) { out.push({ slot: s.key, status: 'failed', reason: 'Chrome was closed on the laptop, so the hunt couldn’t open Instagram.', startedAt: new Date(s.start).toISOString(), endedAt: new Date(s.start + 2 * MIN).toISOString(), burners: [] }); continue; }
     if (n === 7) continue;   // a missed one
+    if (n === 11) { out.push({ slot: s.key, status: 'failed', reason: 'Instagram logged burner 2 out (account picker screen).', startedAt: new Date(s.start).toISOString(), endedAt: new Date(s.start + 4 * MIN).toISOString(), burners: ['burner 2'] }); continue; }
     const looked = 140 + (n * 37) % 90, products = Math.round(looked * (0.22 + (n % 4) * 0.04));
     out.push({ slot: s.key, status: 'done', startedAt: new Date(s.start).toISOString(), endedAt: new Date(s.end).toISOString(),
       looked, products, notProducts: looked - products, skipped: Math.round((looked - products) * 0.93), liked: 6 + n % 9,
@@ -409,10 +591,11 @@ async function load() {
   try { D = await fetch('/api/finds' + (DEMO ? '?demo' : '')).then(r => r.json()); }
   catch { $('#grid').innerHTML = '<div class="empty"><b>Couldn’t load finds</b>Check your connection and refresh.</div>'; return; }
   if (D.demo) D.hunts = demoHunts();
-  const niches = [...new Set(D.finds.map(f => f.niche).filter(Boolean))].sort();
+  const niches = [...new Set(CUR().map(f => f.niche).filter(Boolean))].sort();
   const cur = $('#fNiche').value;
   $('#fNiche').innerHTML = '<option value="all">All niches</option>' + niches.map(n => `<option ${n===cur?'selected':''}>${esc(n)}</option>`).join('');
-  topBar(); render(); renderHome(); renderHunts();
+  buildGroups(); topBar(); render(); renderHome(); renderHunts(); renderFavs(); renderInsights(); renderPlan();
+  if (page() === 'archive' && !ARCH.loaded) { ARCH.loaded = true; loadArchive(); }
 }
 
 function topBar() {
@@ -432,7 +615,7 @@ function topBar() {
   if (lastPast && (lastPast.state === 'fail' || lastPast.state === 'missed')) notes.push(['warn', `⚠️ The ${clock(lastPast.hm)} hunt ${lastPast.state === 'fail' ? 'stopped early' : 'didn’t run'}. <a href="#" data-slot="${lastPast.key}">See why</a>`]);
   $('#notices').innerHTML = notes.map(([c, m]) => `<div class="notice ${c}">${m}</div>`).join('');
 
-  const F = D.finds;
+  const F = CUR();
   $('#tiles').innerHTML = [
     ['gd', '💎', F.filter(f => f.label === 'super').length, 'Super bangers'],
     ['pk', '🔥', F.filter(f => f.label === 'banger').length, 'Bangers'],
@@ -448,34 +631,40 @@ const VIEWS = {
   super: ['💎 Super Bangers', f => f.label === 'super'],
   banger: ['🔥 Bangers', f => f.label === 'banger'],
   rising: ['📈 Rising', f => f.label === 'rising'],
-  saved: ['⭐ Saved', f => !!saved[f.id]],
   cooled: ['🧊 Cooled off', f => f.label === 'cooled']
 };
 
 function render() {
   $('#tabs').innerHTML = Object.entries(VIEWS).map(([k, [label, fn]]) =>
-    `<button class="tab ${view===k?'on':''}" data-v="${k}">${label}<i>${D.finds.filter(fn).length}</i></button>`).join('');
+    `<button class="tab ${view===k?'on':''}" data-v="${k}">${label}<i>${CUR().filter(fn).length}</i></button>`).join('');
   const q = $('#q').value.trim().toLowerCase(), niche = $('#fNiche').value, sort = $('#fSort').value;
-  let list = D.finds.filter(VIEWS[view][1]).filter(f => (niche === 'all' || f.niche === niche) &&
+  let list = CUR().filter(VIEWS[view][1]).filter(f => (niche === 'all' || f.niche === niche) &&
     (!q || [f.product, f.niche, f.audience, f.hook, f.handle, f.caption, f.query].join(' ').toLowerCase().includes(q)));
   const S = new Map(list.map(f => [f.id, stats(f)]));
+  const G = new Map(list.map(f => [f.id, growth(f).lph]));
   list.sort({
+    heat: (a, b) => G.get(b.id) - G.get(a.id), intent: (a, b) => (b.intent ?? -1) - (a.intent ?? -1),
     found: (a, b) => new Date(b.foundAt) - new Date(a.foundAt), score: (a, b) => b.score - a.score,
     vph: (a, b) => S.get(b.id).vph - S.get(a.id).vph, views: (a, b) => b.views - a.views,
     comments: (a, b) => b.comments - a.comments, posted: (a, b) => S.get(a.id).hours - S.get(b.id).hours
   }[sort]);
+  if ($('#fGroup').checked) { const seen = new Set(); list = list.filter(f => { const k = pkey(f); if (seen.has(k)) return false; seen.add(k); return true; }); }
   $('#grid').innerHTML = list.length ? list.map(f => card(f, S.get(f.id))).join('') : emptyState();
 }
 
 function emptyState() {
   if (!D.finds.length && !DEMO) return `<div class="empty"><div class="big">📡</div><b>No finds yet</b>Once the hunting laptop is set up, bangers and rising videos show up here by themselves.<br><br><a class="btn" href="/?demo">👀 Preview with example finds</a></div>`;
-  const m = { super: 'No super bangers yet. These are rare: about a day old with 500K+ likes.', banger: 'No bangers right now. Check 📈 Rising.', rising: 'Nothing rising right now.', saved: 'Tap ☆ on any find to save it here.', cooled: 'Nothing has cooled off.', all: 'Nothing matches your search.' }[view];
+  const m = { super: 'No super bangers yet. These are rare: about a day old with 500K+ likes.', banger: 'No bangers right now. Check 📈 Rising.', rising: 'Nothing rising right now.', cooled: 'Nothing has cooled off.', all: 'Nothing matches your search.' }[view];
   return `<div class="empty"><b>Nothing here</b>${m}</div>`;
 }
 
-function card(f, s) {
+function card(f, s, inArchive) {
+  const daysOn = (Date.now() - new Date(f.foundAt)) / 864e5, left = (D.archiveDays || 7) - daysOn;
+  const arch = f.fav ? '<span class="arch">⭐ Favorite: never archived</span>' : inArchive ? `<span class="arch">🗄️ Archived · found ${Math.floor(daysOn)}d ago</span>` : `<span class="arch ${left < 2 ? 'soon' : ''}">🗄️ Archives in ${left < 1 ? Math.max(1, Math.round(left * 24)) + 'h' : Math.ceil(left) + 'd'}</span>`;
   const [, color] = LABEL[f.label] || LABEL.rising;
-  const extra = s.justUp ? '<span class="badge b-up">⬆ JUST UPGRADED</span>' : s.isNew ? '<span class="badge b-new">NEW</span>' : '';
+  const g = growth(f), np = pagesFor(f);
+  const extra = g.heat ? '<span class="badge b-heat">🔥 HEATING UP</span>' : s.justUp ? '<span class="badge b-up">⬆ JUST UPGRADED</span>' : s.isNew ? '<span class="badge b-new">NEW</span>' : '';
+  const tags = [np > 1 ? `<span class="tg grp">🧩 Found on ${np} pages</span>` : '', f.feedback ? `<span class="tg bad">⚑ ${esc(FLAGTXT[f.feedback.type] || 'Wrong label')}</span>` : '', f.notes ? '<span class="tg note">📝 Note</span>' : ''].join('');
   const thumb = `<div class="ph">${emojiFor(f.niche)}</div>` + (f.thumb ? `<img src="${esc(f.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : '');
   return `<article class="card ${f.label}" data-id="${esc(f.id)}">
     <div class="thumb">${thumb}
@@ -489,12 +678,22 @@ function card(f, s) {
         <div><b>${fmt(f.views)}</b><span>views</span></div><div><b>${fmt(f.likes)}</b><span>likes</span></div>
         <div><b>${fmt(f.comments)}</b><span>comments</span></div><div><b>${fmt(s.vph)}</b><span>views/hr</span></div>
       </div>
+      ${g.pts.length > 1 ? `<div class="spk">${spark(g.pts, 'likes', 104, 26, g.heat ? '#ff7a18' : 'var(--pink)')}<div><b class="${g.lph > 0 ? 'up' : 'dn'}">+${fmt(g.lph)} likes/hr</b><br>${g.prev ? (g.lph >= g.prev ? '▲ faster than before' : '▼ slowing down') : g.pts.length + ' checks'}</div></div>` : ''}
+      ${f.intent != null ? `<div class="intent">🛒 Buying intent<div class="m"><i style="width:${f.intent}%;background:${intentColor(f.intent)}"></i></div><b>${f.intent}%</b></div>` : ''}
       ${f.hook ? `<div class="hook">Hook: <b>${esc(f.hook)}</b></div>` : ''}
-      <div class="by" style="font-size:11.5px;color:var(--faint)">${f.handle ? '@' + esc(f.handle) + ' · ' : ''}${esc(f.burner || 'Claude')}</div>
-      <div class="cbtns">
-        <button class="copy" data-copy="${esc(f.url)}">🔗 Copy video link</button>
-        <a class="btn primary" href="${esc(f.url)}" target="_blank" rel="noopener" data-stop>▶ Video</a>
-        <button class="star ${saved[f.id] ? 'on' : ''}" data-star="${esc(f.id)}" title="Save">${saved[f.id] ? '★' : '☆'}</button>
+      ${tags ? `<div class="tagrow">${tags}</div>` : ''}
+      <div class="by" style="font-size:11.5px;color:var(--faint);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>${f.handle ? '@' + esc(f.handle) + ' · ' : ''}${esc(f.burner || 'Claude')}</span>${arch}</div>
+      <div>
+        <div class="cbtns">
+          <button class="btn primary" data-watch="${esc(f.id)}">▶ Watch here</button>
+          <a class="btn ig" href="${esc(f.url)}" target="_blank" rel="noopener" data-stop>📸 Instagram</a>
+        </div>
+        <div class="cbtns r2">
+          <button class="btn cl" data-clone="${esc(f.url)}" title="Copies the link and opens Gabriel’s Cloner">✂️ Cloner</button>
+          <button class="copy" data-copy="${esc(f.url)}">🔗 Copy link</button>
+          <button class="flag ${f.feedback ? 'on' : ''}" data-flag="${esc(f.id)}" title="Wrong label">⚑</button>
+          <button class="star ${f.fav ? 'on' : ''}" data-star="${esc(f.id)}" title="Favorite">${f.fav ? '★' : '☆'}</button>
+        </div>
       </div>
     </div>
   </article>`;
@@ -502,10 +701,13 @@ function card(f, s) {
 
 // ---------- home ----------
 function renderHome() {
-  const best = (label, n, by) => D.finds.filter(f => f.label === label).sort(by).slice(0, n);
+  const best = (label, n, by) => CUR().filter(f => f.label === label).sort(by).slice(0, n);
+  $('#homeLine').innerHTML = `<a href="#favs">⭐ ${D.finds.filter(f => f.fav).length} favorites</a> · <a href="#archive">🗄️ ${fmt(D.server.archived || 0)} archived</a> · finds move to the Archive after 7 days`;
   const byScore = (a, b) => b.score - a.score || b.views - a.views;
   const byVph = (a, b) => stats(b).vph - stats(a).vph;
   const fill = (id, list, msg) => $(id).innerHTML = list.length ? list.map(f => card(f, stats(f))).join('') : `<div class="empty" style="padding:28px 20px">${msg}</div>`;
+  const hot = CUR().map(f => [f, growth(f)]).filter(([, g]) => g.lph > 0).sort((a, b) => (b[1].heat - a[1].heat) || b[1].lph - a[1].lph).slice(0, 4).map(x => x[0]);
+  fill('#trending', hot, 'Nothing is heating up yet. This fills in once the bot re-checks finds.');
   fill('#bestSuper', best('super', 4, byScore), 'No super bangers yet. They’re rare: about a day old with 500K+ likes.');
   fill('#bestBanger', best('banger', 4, byScore), 'No bangers yet.');
   fill('#bestRising', best('rising', 4, byVph), 'Nothing rising right now.');
@@ -609,16 +811,25 @@ function openSlot(key) {
 
 // ---------- find details ----------
 function openDetails(id) {
-  const f = D.finds.find(x => x.id === id); if (!f) return;
+  const f = findById(id); if (!f) return;
   const s = stats(f), [lab, color] = LABEL[f.label] || LABEL.rising;
   const hist = (f.history || []).slice().reverse();
+  const g = growth(f), group = (GROUPS.get(pkey(f)) || [f]).slice().sort((a, b) => b.likes - a.likes);
   $('#drawer').innerHTML = `
     <div class="dhead"><div class="ring" style="--p:${f.score};--c:${color}"><b>${f.score}<small>%</small></b></div>
       <div class="grow"><div style="font-size:11px;font-weight:800;letter-spacing:.6px;color:${color}">${lab}</div><b style="font-size:16px">${esc(f.product)}</b></div>
       <button class="x" data-close>✕</button></div>
     <div class="dbody">
-      <div style="display:flex;gap:8px"><button class="copy" style="flex:1" data-copy="${esc(f.url)}">🔗 Copy video link</button><a class="btn primary" style="flex:1" href="${esc(f.url)}" target="_blank" rel="noopener">▶ Open video</a>
-        <button class="btn" data-star="${esc(f.id)}">${saved[f.id] ? '★ Saved' : '☆ Save'}</button></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <button class="btn primary" data-watch="${esc(f.id)}">▶ Watch here</button><a class="btn ig" href="${esc(f.url)}" target="_blank" rel="noopener">📸 Watch on Instagram</a>
+        <button class="btn cl" data-clone="${esc(f.url)}">✂️ Send to Cloner</button><button class="copy" data-copy="${esc(f.url)}">🔗 Copy video link</button>
+        <button class="btn" data-star="${esc(f.id)}">${f.fav ? '★ Favorite' : '☆ Favorite'}</button><button class="btn" data-flag="${esc(f.id)}" style="${f.feedback ? 'color:var(--bad);border-color:rgba(255,77,109,.5)' : ''}">⚑ ${f.feedback ? esc(FLAGTXT[f.feedback.type] || 'Wrong label') : 'Wrong label?'}</button></div>
+      <div class="sec"><h4>Growth ${g.heat ? '<span class="tg" style="background:linear-gradient(135deg,#ff7a18,#ff3d9a);color:#fff;border:0">🔥 HEATING UP</span>' : ''}</h4>${bigChart(g.pts)}
+        ${g.pts.length > 1 ? `<div class="kv" style="margin-top:10px"><div><b>+${fmt(g.lph)}</b><span>likes / hr now</span></div><div><b>${g.prev ? fmt(g.prev) : '—'}</b><span>likes / hr before</span></div><div><b>+${fmt(g.cph)}</b><span>comments / hr now</span></div></div>` : ''}</div>
+      ${f.intent != null ? `<div class="sec"><h4>🛒 Buying intent</h4><div class="intent" style="font-size:13px"><span>${f.intent}% of comments want to buy</span><div class="m" style="height:9px"><i style="width:${f.intent}%;background:${intentColor(f.intent)}"></i></div><b>${f.intent >= 60 ? 'High' : f.intent >= 35 ? 'Medium' : 'Low'}</b></div>${f.intentNote ? `<p style="color:var(--dim);font-size:12.5px;margin-top:6px">${esc(f.intentNote)}</p>` : ''}</div>` : ''}
+      ${group.length > 1 ? `<div class="sec"><h4>🧩 Same product on ${pagesFor(f)} pages</h4><div class="vlist">${group.map(x => `<div style="display:flex;align-items:center;gap:8px"><a href="#" data-open="${esc(x.id)}" style="flex:1;padding:0;background:none">${x.id === f.id ? '👉 ' : ''}@${esc(x.handle || '—')} <span style="color:var(--dim)">· ${fmt(x.likes)} likes · ${LABEL[x.label]?.[0] || ''}</span></a><button class="copy" data-copy="${esc(x.url)}" style="padding:6px 9px">🔗</button></div>`).join('')}</div></div>` : ''}
+      <div class="sec"><h4>📝 Your notes</h4><textarea class="notes" id="noteBox" placeholder="Supplier link, price, test results, ideas…">${esc(f.notes || '')}</textarea>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:8px"><button class="btn primary" data-note="${esc(f.id)}">Save note</button><span style="color:var(--faint);font-size:12px">${f.notesAt ? 'Saved ' + ago(hrsSince(f.notesAt)) : 'Notes are saved on the site, on every device'}</span></div></div>
       <div class="sec"><h4>Numbers</h4><div class="kv">
         <div><b>${fmt(f.views)}</b><span>views</span>${s.grew ? `<div class="g">+${fmt(s.grew)} since found</div>` : ''}</div>
         <div><b>${fmt(f.likes)}</b><span>likes</span></div><div><b>${fmt(f.comments)}</b><span>comments</span></div>
@@ -641,16 +852,236 @@ function openDetails(id) {
 function openDrawer() { $('#drawer').scrollTop = 0; $('#drawer').classList.add('on'); $('#scrim').classList.add('on'); }
 function closeDrawer() { $('#drawer').classList.remove('on'); $('#scrim').classList.remove('on'); }
 
-function toggleSave(id) {
-  if (saved[id]) { delete saved[id]; toast('Removed from saved'); } else { saved[id] = true; toast('⭐ Saved'); }
-  ls.set('br_saved3', saved); render();
+const findById = id => D.finds.find(x => x.id === id) || ARCH.finds.find(x => x.id === id);
+async function toggleSave(id) {
+  const f = findById(id); if (!f) return;
+  const fav = !f.fav;
+  toast(fav ? '⭐ Added to Favorites' : 'Removed from Favorites');
+  D.finds.forEach(x => { if (x.id === id) { x.fav = fav; if (fav) x.favAt = new Date().toISOString(); } });
+  ARCH.finds.forEach(x => { if (x.id === id) x.fav = fav; });
+  if (fav && !D.finds.some(x => x.id === id)) D.finds.push({ ...f, fav, favAt: new Date().toISOString(), archived: true });
+  if (!fav) D.finds = D.finds.filter(x => !(x.id === id && x.archived));
+  render(); renderHome(); renderFavs(); if (page() === 'archive') renderArchive();
   if ($('#drawer').classList.contains('on') && $('#drawer [data-star]')) openDetails(id);
+  if (!DEMO) { try { await fetch('/api/fav', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, fav }) }); } catch { toast('Couldn’t save the favorite. Check your connection.'); } }
+}
+// Stars saved in this browser before favorites lived on the site: move them over once.
+async function migrateStars() {
+  const old = ls.get('br_saved3', null); if (!old || DEMO) return;
+  const ids = Object.keys(old).filter(k => old[k]);
+  try { if (ids.length) await fetch('/api/fav', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids, fav: true }) }); localStorage.removeItem('br_saved3'); } catch {}
+}
+
+// ---------- favorites ----------
+function renderFavs() {
+  const q = ($('#fq').value || '').trim().toLowerCase(), sort = $('#fsort').value;
+  let list = D.finds.filter(f => f.fav && (!q || [f.product, f.niche, f.audience, f.hook, f.handle].join(' ').toLowerCase().includes(q)));
+  list.sort({ fav: (a, b) => new Date(b.favAt || b.foundAt) - new Date(a.favAt || a.foundAt), score: (a, b) => b.score - a.score, found: (a, b) => new Date(b.foundAt) - new Date(a.foundAt) }[sort]);
+  $('#favGrid').innerHTML = list.length ? list.map(f => card(f, stats(f))).join('') : `<div class="empty"><div class="big">⭐</div><b>No favorites yet</b>Tap the ☆ on any video to keep it here for good.</div>`;
+}
+
+// ---------- archive ----------
+let archTimer = null;
+async function loadArchive() {
+  const q = ($('#aq').value || '').trim(), niche = $('#aniche').value;
+  try {
+    const r = await fetch(`/api/archive?limit=200${DEMO ? '&demo' : ''}&q=${encodeURIComponent(q)}&niche=${encodeURIComponent(niche)}`).then(r => r.json());
+    ARCH = { ...r, loaded: true };
+    const cur = $('#aniche').value;
+    $('#aniche').innerHTML = '<option value="all">All niches</option>' + (r.niches || []).map(n => `<option ${n === cur ? 'selected' : ''}>${esc(n)}</option>`).join('');
+  } catch { ARCH = { finds: [], total: 0, err: true, loaded: true }; }
+  renderArchive();
+}
+function renderArchive() {
+  const favIds = new Set(D.finds.filter(f => f.fav).map(f => f.id));
+  ARCH.finds.forEach(f => f.fav = favIds.has(f.id));
+  $('#acount').innerHTML = ARCH.err ? 'Couldn’t load the archive.' : `${fmt(ARCH.total)} archived video${ARCH.total === 1 ? '' : 's'}${ARCH.total > ARCH.finds.length ? ` · showing the newest ${ARCH.finds.length}, search to find older ones` : ''}`;
+  $('#archGrid').innerHTML = ARCH.finds.length ? ARCH.finds.map(f => card(f, stats(f), !f.fav)).join('') : `<div class="empty"><div class="big">🗄️</div><b>Nothing archived${$('#aq').value ? ' matches' : ' yet'}</b>Finds move here after 7 days on the site.</div>`;
+}
+
+// ---------- watch / cloner / wrong label / notes ----------
+function openWatch(id) {
+  const f = findById(id); if (!f) return;
+  const code = igCode(f.url);
+  $('#wTitle').textContent = f.product || 'Video';
+  $('#wFrame').src = code ? `https://www.instagram.com/reel/${code}/embed` : 'about:blank';
+  $('#wFoot').innerHTML = `<a class="btn ig" style="flex:1" href="${esc(f.url)}" target="_blank" rel="noopener">📸 Instagram</a><button class="btn cl" style="flex:1" data-clone="${esc(f.url)}">✂️ Cloner</button><button class="copy" data-copy="${esc(f.url)}">🔗</button>`;
+  if (!code) toast('This link can’t play here. Use Watch on Instagram.');
+  $('#watch').classList.add('on');
+}
+function closeWatch() { $('#watch').classList.remove('on'); $('#wFrame').src = 'about:blank'; }
+async function sendToCloner(url) {
+  try { await navigator.clipboard.writeText(url); } catch { const t = document.createElement('textarea'); t.value = url; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch {} t.remove(); }
+  toast('🔗 Link copied. Paste it into Cloner (Ctrl+V)');
+  window.open(CLONER, '_blank', 'noopener');
+}
+function openFlag(id) {
+  const f = findById(id); if (!f) return;
+  const cur = f.feedback?.type;
+  $('#drawer').innerHTML = `<div class="dhead"><div class="grow"><div style="font-size:11px;font-weight:800;letter-spacing:.6px;color:var(--bad)">WRONG LABEL</div><b style="font-size:16px">${esc(f.product)}</b></div><button class="x" data-close>✕</button></div>
+    <div class="dbody"><p style="color:var(--dim);margin-bottom:12px">What’s wrong with this one? The bot reads these before every hunt so it stops making the same mistake.</p>
+    <div class="opts">${FLAGS.map(([k, t, d]) => `<button class="opt ${cur === k ? 'on' : ''}" data-fb="${k}" data-id="${esc(f.id)}">${t}<small>${d}</small></button>`).join('')}</div>
+    <div class="sec"><h4>Extra note for the bot (optional)</h4><textarea class="notes" id="fbNote" style="min-height:70px" placeholder="e.g. comments are all tags, nobody asks for the link">${esc(f.feedback?.note || '')}</textarea></div>
+    <div style="display:flex;gap:8px;margin-top:12px">${cur ? `<button class="btn" data-fb="" data-id="${esc(f.id)}">↩ Label is fine, remove</button>` : ''}<button class="btn" data-open="${esc(f.id)}">← Back</button></div></div>`;
+  openDrawer();
+}
+async function saveFlag(id, type) {
+  const f = findById(id); if (!f) return;
+  const note = ($('#fbNote')?.value || '').trim();
+  const fb = type ? { type, note, at: new Date().toISOString() } : undefined;
+  [...D.finds, ...ARCH.finds].forEach(x => { if (x.id === id) x.feedback = fb; });
+  toast(type ? '⚑ Thanks, the bot will read this before the next hunt' : 'Removed');
+  rerender(); openDetails(id);
+  if (!DEMO) { try { await fetch('/api/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, type: type || null, note }) }); } catch { toast('Couldn’t save. Check your connection.'); } }
+}
+async function saveNote(id) {
+  const notes = ($('#noteBox')?.value || '').trim();
+  [...D.finds, ...ARCH.finds].forEach(x => { if (x.id === id) { x.notes = notes; x.notesAt = new Date().toISOString(); } });
+  toast(notes ? '📝 Note saved' : 'Note cleared'); rerender(); openDetails(id);
+  if (!DEMO) { try { await fetch('/api/note', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, notes }) }); } catch { toast('Couldn’t save the note. Check your connection.'); } }
+}
+function rerender() { render(); renderHome(); renderFavs(); if (page() === 'archive') renderArchive(); }
+
+// ---------- insights ----------
+const days7 = () => { const out = []; for (let i = 6; i >= 0; i--) { const t = Date.now() - i * 864e5; out.push(ny(t)); } return out; };
+const BURN = n => String(n || '').toLowerCase().replace(/^@/, '').trim();
+function renderInsights() {
+  const DAYS = days7(), dset = new Set(DAYS.map(d => d.date));
+  const F = D.finds.filter(f => dset.has(ny(f.foundAt).date));
+  // finds per day
+  const per = DAYS.map(d => { const x = F.filter(f => ny(f.foundAt).date === d.date); return { d, s: x.filter(f => f.label === 'super').length, b: x.filter(f => f.label === 'banger').length, r: x.filter(f => f.label === 'rising' || f.label === 'cooled').length }; });
+  const mx = Math.max(1, ...per.map(p => p.s + p.b + p.r));
+  const today = ny(Date.now()).date;
+  const bars = `<div class="bars">${per.map(p => { const tot = p.s + p.b + p.r; return `<div class="col"><b>${tot}</b><div class="stk" style="height:${tot / mx * 100}%">${[[p.r, 'var(--cyan)'], [p.b, 'var(--pink)'], [p.s, 'var(--amber)']].map(([n, c]) => n ? `<i style="flex:${n};background:${c}"></i>` : '').join('')}</div><span>${p.d.date === today ? 'Today' : p.d.wd}</span></div>`; }).join('')}</div>
+    <div class="tagrow" style="margin-top:8px"><span class="tg" style="color:var(--amber)">● super</span><span class="tg" style="color:var(--pink2)">● banger</span><span class="tg" style="color:var(--cyan)">● rising</span></div>`;
+  const hunts = SL.filter(s => s.hunt || s.state === 'missed');
+  const done = SL.filter(s => s.state === 'done').length, fail = SL.filter(s => s.state === 'fail').length, missed = SL.filter(s => s.state === 'missed').length;
+  const cnt = (arr, key) => { const m = new Map(); arr.forEach(x => { const k = key(x); if (k) m.set(k, (m.get(k) || 0) + 1); }); return [...m].sort((a, b) => b[1] - a[1]); };
+  const good = F.filter(f => f.label === 'super' || f.label === 'banger');
+  const bestBurner = cnt(F, f => f.burner)[0], bestHook = cnt(good.length ? good : F, f => f.query || f.hook)[0], bestNiche = cnt(good.length ? good : F, f => f.niche)[0];
+  const flagged = F.filter(f => f.feedback).length;
+  $('#report').innerHTML = `
+    <div class="card2"><h3>Finds per day <small>${F.length} this week</small></h3>${bars}</div>
+    <div class="card2"><h3>Hunts <small>last 7 days</small></h3><div class="big3">
+      <div><b style="color:var(--good)">${done}</b><span>done</span></div><div><b style="color:var(--bad)">${fail}</b><span>stopped</span></div><div><b style="color:var(--bad)">${missed}</b><span>didn’t run</span></div></div>
+      <div class="bar2" style="margin-top:12px"><i style="flex:${done};background:var(--good)"></i><i style="flex:${fail};background:var(--bad)"></i><i style="flex:${missed};background:#a3324a"></i></div>
+      <p style="color:var(--dim);font-size:12.5px;margin-top:10px">${done + fail + missed ? Math.round(done / (done + fail + missed) * 100) + '% of hunts finished.' : 'No hunts yet.'} ${fail + missed ? '<a href="#hunts" style="color:var(--cyan)">See what went wrong →</a>' : ''}</p></div>
+    <div class="card2"><h3>This week’s best</h3><div class="hl">
+      <div class="r"><em>🧑‍🚀</em><div>Best burner<small>most finds</small></div><b>${bestBurner ? esc(bestBurner[0]) + ' · ' + bestBurner[1] : '—'}</b></div>
+      <div class="r"><em>🪝</em><div>Best hook / search<small>most bangers</small></div><b style="max-width:150px;text-align:right">${bestHook ? esc(bestHook[0]) + ' · ' + bestHook[1] : '—'}</b></div>
+      <div class="r"><em>🏷️</em><div>Best niche<small>most bangers</small></div><b>${bestNiche ? emojiFor(bestNiche[0]) + ' ' + esc(bestNiche[0]) + ' · ' + bestNiche[1] : '—'}</b></div>
+      <div class="r"><em>⚑</em><div>Marked wrong label<small>the bot learns from these</small></div><b>${flagged}</b></div></div></div>
+    <div class="card2"><h3>Niche breakdown <small>all finds this week</small></h3><div class="hl">${cnt(F, f => f.niche).slice(0, 7).map(([n, c], i, a) => `<div class="r"><em>${emojiFor(n)}</em><div>${esc(n)}<div class="w" style="width:${c / a[0][1] * 100}%"></div></div><b>${c}</b></div>`).join('') || '<p style="color:var(--dim)">No finds yet this week.</p>'}</div></div>`;
+
+  // heatmap: niche x day, bangers+supers count (rising count shown small)
+  const niches = cnt(F, f => f.niche).map(x => x[0]).slice(0, 10);
+  const cell = (n, d) => { const x = F.filter(f => f.niche === n && ny(f.foundAt).date === d.date); return { b: x.filter(f => f.label === 'super' || f.label === 'banger').length, all: x.length }; };
+  const cells = niches.map(n => DAYS.map(d => cell(n, d)));
+  const hmx = Math.max(1, ...cells.flat().map(c => c.b));
+  $('#heatmap').innerHTML = niches.length ? `<table class="heat"><tr><th></th>${DAYS.map(d => `<th>${d.date === today ? 'Today' : d.wd}<br>${d.md}</th>`).join('')}<th>Week</th></tr>${niches.map((n, i) => `<tr><td class="nm">${emojiFor(n)} ${esc(n)}</td>${cells[i].map(c => `<td style="background:${c.b ? `rgba(255,61,154,${0.18 + 0.72 * c.b / hmx})` : c.all ? 'rgba(34,228,240,.12)' : 'var(--s2)'};color:${c.b ? '#fff' : 'var(--faint)'}" title="${c.b} bangers · ${c.all} finds">${c.b || (c.all ? '·' : '')}</td>`).join('')}<td style="background:var(--s3)">${cells[i].reduce((a, c) => a + c.b, 0)}</td></tr>`).join('')}</table><p style="color:var(--faint);font-size:11.5px;margin-top:6px">Number = bangers + super bangers. A dot = only rising finds that day.</p>` : '<p style="color:var(--dim)">No finds this week yet.</p>';
+
+  // hook leaderboard
+  const searched = new Map(); SL.forEach(s => (s.hunt?.searches || []).forEach(q => { const k = q.toLowerCase().trim(); searched.set(k, (searched.get(k) || 0) + 1); }));
+  const hk = new Map(); F.forEach(f => { const k = (f.query || '').toLowerCase().trim(); if (!k) return; const e = hk.get(k) || { k, finds: 0, good: 0, sc: 0 }; e.finds++; e.sc += f.score || 0; if (f.label === 'super' || f.label === 'banger') e.good++; hk.set(k, e); });
+  searched.forEach((n, k) => { if (!hk.has(k)) hk.set(k, { k, finds: 0, good: 0, sc: 0 }); });
+  const rows = [...hk.values()].map(e => ({ ...e, srch: searched.get(e.k) || 0, avg: e.finds ? Math.round(e.sc / e.finds) : 0 })).sort((a, b) => b.good - a.good || b.finds - a.finds || b.avg - a.avg);
+  const top = rows.filter(r => r.finds).slice(0, 8), dead = rows.filter(r => !r.finds && r.srch >= 2).sort((a, b) => b.srch - a.srch).slice(0, 5);
+  const hooksSeen = cnt(good, f => f.hook).slice(0, 6);
+  const gmx = Math.max(1, ...top.map(r => r.good + r.finds));
+  $('#hooks').innerHTML = `<div class="card2"><h3>Searches that find bangers <small>finds · bangers · avg %</small></h3><div class="hl">${top.map((r, i) => `<div class="r"><em>${i + 1}</em><div>🔎 ${esc(r.k)}<small>searched ${r.srch}× this week</small><div class="w" style="width:${(r.good + r.finds) / gmx * 100}%"></div></div><b>${r.finds} · 🔥${r.good} · ${r.avg}%</b></div>`).join('') || '<p style="color:var(--dim)">Fills in as the bot reports what it searched.</p>'}</div></div>
+    <div class="card2"><h3>Video hooks on bangers <small>copy these openers</small></h3><div class="hl">${hooksSeen.map(([h, c], i) => `<div class="r"><em>${i + 1}</em><div>“${esc(h)}”</div><b>${c}</b></div>`).join('') || '<p style="color:var(--dim)">No bangers yet this week.</p>'}</div>
+      ${dead.length ? `<h3 style="margin-top:14px">Searched a lot, found nothing <small>maybe drop these</small></h3><div class="tagrow">${dead.map(r => `<span class="tg">🔎 ${esc(r.k)} · ${r.srch}×</span>`).join('')}</div>` : ''}</div>`;
+
+  // burner health
+  const names = new Set(); SL.forEach(s => (s.hunt?.burners || []).forEach(b => names.add(BURN(b)))); D.finds.forEach(f => f.burner && names.add(BURN(f.burner)));
+  const isLogout = r => /log(ged)?\s*(it\s*)?out|account picker|sign(ed)?\s*in|login|checkpoint|suspend|verify/i.test(r || '');
+  $('#burners').innerHTML = [...names].filter(Boolean).sort().map(b => {
+    const hs = SL.filter(s => s.hunt && (s.hunt.burners || []).some(x => BURN(x) === b));
+    const last = hs.map(s => new Date(s.hunt.endedAt || s.hunt.startedAt).getTime()).sort((a, c) => c - a)[0];
+    const pb = s => (s.hunt.perBurner || []).find(x => BURN(x.burner) === b);
+    const likesToday = hs.filter(s => s.date === today).reduce((a, s) => a + (pb(s)?.liked || 0), 0);
+    const doneH = hs.filter(s => s.hunt.status === 'done'), withF = doneH.filter(s => (pb(s)?.found || 0) > 0).length;
+    const outs = hs.filter(s => s.hunt.status === 'failed' && isLogout(s.hunt.reason));
+    const lastOut = outs.map(s => new Date(s.hunt.startedAt).getTime()).sort((a, c) => c - a)[0];
+    const finds = F.filter(f => BURN(f.burner) === b).length;
+    const sick = lastOut && (!last || lastOut >= last - 5 * MIN), idle = !last || Date.now() - last > 36 * 36e5;
+    const [col, txt] = sick ? ['var(--bad)', 'Logged out: log back in on the laptop'] : idle ? ['var(--amber)', 'Not used in a while'] : likesToday > 60 ? ['var(--amber)', 'Lots of likes today, careful'] : ['var(--good)', 'Healthy'];
+    return `<div class="card2"><div class="bh"><div class="top"><span class="dotc" style="background:${col}"></span>${esc(b)}<span style="margin-left:auto;font-size:12px;color:${col}">${txt}</span></div>
+      <div class="g4"><div><b>${last ? ago(hrsSince(new Date(last).toISOString())) : '—'}</b>last used</div><div><b>${likesToday}</b>likes today</div><div><b>${withF}/${doneH.length}</b>hunts with finds</div><div><b style="color:${outs.length ? 'var(--bad)' : 'inherit'}">${outs.length}</b>logouts (7d)</div></div>
+      <p style="color:var(--dim);font-size:12px;margin-top:8px">${finds} find${finds === 1 ? '' : 's'} this week${lastOut ? ` · last logout ${ago(hrsSince(new Date(lastOut).toISOString()))}` : ''}</p></div></div>`;
+  }).join('') || '<div class="card2"><p style="color:var(--dim)">Shows up after the first hunts.</p></div>';
+}
+
+// ---------- plan: season calendar + opportunity board ----------
+function nthDow(y, m, dow, n) { const d = new Date(y, m, 1); const first = (dow - d.getDay() + 7) % 7 + 1; return new Date(y, m, first + (n - 1) * 7); }
+function lastDow(y, m, dow) { const d = new Date(y, m + 1, 0); return new Date(y, m, d.getDate() - ((d.getDay() - dow + 7) % 7)); }
+function easter(y) { const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1; return new Date(y, mo - 1, da); }
+const SEASONS = y => [
+  ['🎄', 'Christmas', new Date(y, 11, 25), 50, ['Kids', 'Baby', 'Pets', 'Dogs', 'Cats', 'Home', 'Holiday', 'Gadgets', 'Beauty'], 'Gifts for kids, pets, parents. Projectors, lights, cozy stuff, “gift for him/her”.'],
+  ['🦃', 'Black Friday & Cyber Monday', new Date(nthDow(y, 10, 4, 4).getTime() + 864e5), 40, ['Gadgets', 'Home', 'Kitchen', 'Beauty', 'Tech'], 'Deal season. Gadgets and “must have” home stuff with a discount hook.'],
+  ['🎆', 'New Year', new Date(y, 0, 1), 30, ['Fitness', 'Home', 'Beauty', 'Kitchen'], 'Resolutions: fitness, organizing, healthy cooking, self care.'],
+  ['🏈', 'Super Bowl', nthDow(y, 1, 0, 2), 25, ['Kitchen', 'Gadgets', 'Car'], 'Party snacks, game-day gadgets, fan gear (no team logos).'],
+  ['💘', 'Valentine’s Day', new Date(y, 1, 14), 35, ['Beauty', 'Home', 'Fashion', 'Gadgets'], 'Couples, “gift for her”, lights, jewelry-style, self care.'],
+  ['☘️', 'St. Patrick’s Day', new Date(y, 2, 17), 21, ['Fashion', 'Kitchen'], 'Small season: party and drink gadgets.'],
+  ['🧽', 'Spring cleaning', new Date(y, 2, 20), 21, ['Home', 'Car', 'Kitchen'], 'Cleaning gadgets, car detailing, organizers.'],
+  ['🐣', 'Easter', easter(y), 30, ['Kids', 'Baby', 'Holiday'], 'Kids toys, baskets, baby outfits.'],
+  ['💐', 'Mother’s Day', nthDow(y, 4, 0, 2), 35, ['Beauty', 'Kitchen', 'Home', 'Faith'], 'Gifts for mom: beauty, kitchen, home, “gift for mom” hooks.'],
+  ['🎓', 'Graduation', new Date(y, 4, 25), 30, ['Tech', 'Gadgets', 'Fashion'], 'Grad gifts: tech, dorm stuff.'],
+  ['👔', 'Father’s Day', nthDow(y, 5, 0, 3), 35, ['Car', 'Golf', 'Gadgets', 'Outdoors', 'Tech'], 'Car gadgets, golf, grilling, tools, outdoors.'],
+  ['☀️', 'Summer', new Date(y, 5, 21), 30, ['Outdoors', 'Kids', 'Fitness', 'Pets', 'Dogs'], 'Pool, beach, camping, cooling gadgets, pet cooling.'],
+  ['🇺🇸', 'July 4th', new Date(y, 6, 4), 25, ['Outdoors', 'Kitchen', 'Home'], 'Cookouts, outdoor lights, party stuff.'],
+  ['🎒', 'Back to school', new Date(y, 7, 10), 30, ['Kids', 'Tech', 'Gadgets'], 'Kids gear, lunch boxes, organizers, dorm gadgets.'],
+  ['🎃', 'Halloween', new Date(y, 9, 31), 45, ['Pets', 'Dogs', 'Cats', 'Kids', 'Baby', 'Home'], 'Pet and baby costumes, decor, lights.'],
+  ['🎁', 'Christmas gift rush (last shipping)', new Date(y, 11, 12), 25, ['Kids', 'Pets', 'Gadgets', 'Home'], 'Last days people trust shipping. Push fast winners.']
+];
+const SWAP = { dogs: ['Cats'], dog: ['Cats'], cats: ['Dogs'], cat: ['Dogs'], kids: ['Baby', 'Pets'], baby: ['Kids', 'Dogs'], pets: ['Baby'], women: ['Men'], men: ['Women'], beauty: ['Men'], car: ['Home'], home: ['Car'], fitness: ['Dogs'], kitchen: ['Outdoors'], outdoors: ['Kitchen'], golf: ['Dogs'], gaming: ['Kids'] };
+function renderPlan() {
+  const now = new Date(), y = now.getFullYear(), day0 = new Date(y, now.getMonth(), now.getDate());
+  const evs = [...SEASONS(y), ...SEASONS(y + 1)].map(([e, n, d, lead, niches, idea]) => ({ e, n, d, lead, niches, idea, testBy: new Date(d.getTime() - lead * 864e5) }))
+    .filter(x => x.d >= day0).sort((a, b) => a.d - b.d).slice(0, 9);
+  const C = CUR().filter(f => f.label !== 'cooled');
+  $('#seasons').innerHTML = evs.map(x => {
+    const dLeft = Math.round((x.d - day0) / 864e5), tLeft = Math.round((x.testBy - day0) / 864e5);
+    const [cls, st] = tLeft <= 0 ? ['now', `🔥 Test now · ${dLeft} days left`] : tLeft <= 21 ? ['soon', `Start testing in ${tLeft} days (${x.testBy.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })})`] : ['later', `Start testing ${x.testBy.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`];
+    const match = C.filter(f => x.niches.some(n => n.toLowerCase() === String(f.niche || '').toLowerCase())).sort((a, b) => b.score - a.score).slice(0, 4);
+    return `<div class="r"><div class="dt"><b>${x.d.getDate()}</b><span>${x.d.toLocaleDateString('en-US', { month: 'short' })}</span><div style="font-size:22px;margin-top:4px">${x.e}</div></div>
+      <div><b style="font-size:15px">${x.n}</b> <span style="color:var(--faint);font-size:12px">in ${dLeft} days</span><br><span class="st ${cls}">${st}</span>
+      <p style="color:var(--dim);font-size:12.5px;margin-top:6px">${esc(x.idea)}</p>
+      <div class="tagrow" style="margin-top:6px">${x.niches.map(n => `<span class="tg">${emojiFor(n)} ${esc(n)}</span>`).join('')}</div>
+      ${match.length && tLeft <= 21 ? `<div style="margin-top:8px;font-size:12.5px;color:var(--dim)">Finds that fit right now:</div><div class="vlist" style="margin-top:4px">${match.map(f => `<a href="#" data-open="${esc(f.id)}" style="padding:6px 9px">${LABEL[f.label]?.[0].split(' ')[0]} ${esc(f.product)} <span style="color:var(--dim)">· ${f.score}%</span></a>`).join('')}</div>` : ''}</div></div>`;
+  }).join('');
+
+  // opportunity board
+  const winners = C.filter(f => f.label !== 'rising' || f.score >= 70).sort((a, b) => b.score - a.score);
+  const typeOf = f => (f.productType || (f.product || '').toLowerCase().split(/\s+/).slice(-1)[0] || '').toLowerCase();
+  const has = (type, niche) => D.finds.some(x => typeOf(x) === type && String(x.niche || '').toLowerCase() === niche.toLowerCase());
+  const seen = new Set(), out = [];
+  for (const f of winners) {
+    const t = typeOf(f); if (!t || seen.has(t + '|' + f.niche)) continue; seen.add(t + '|' + f.niche);
+    const swaps = (SWAP[String(f.niche || '').toLowerCase()] || []).map(n => ({ n, taken: has(t, n) }));
+    const ideas = (f.variants || []).slice(0, 3);
+    if (!swaps.length && !ideas.length) continue;
+    out.push({ f, t, swaps, ideas, open: swaps.filter(s => !s.taken).length + ideas.length });
+  }
+  out.sort((a, b) => b.open - a.open || b.f.score - a.f.score);
+  $('#gaps').innerHTML = out.slice(0, 10).map(({ f, t, swaps, ideas }) => `<div class="r">
+      <div class="ar"><span class="badge b-label ${f.label}" style="position:static">${LABEL[f.label]?.[0]}</span><a href="#" data-open="${esc(f.id)}" style="font-weight:750">${emojiFor(f.niche)} ${esc(f.product)}</a><span style="color:var(--dim);font-size:12px">${esc(f.niche || '')} · ${f.score}% · ${fmt(f.likes)} likes${pagesFor(f) > 1 ? ` · on ${pagesFor(f)} pages` : ''}</span></div>
+      ${swaps.map(s => `<div class="ar">➡️ ${emojiFor(s.n)} <b>${esc(s.n)} version</b> of the ${esc(t)}: ${s.taken ? '<span class="taken">already found one</span>' : '<span class="open">✅ open gap, nobody found yet</span>'}</div>`).join('')}
+      ${ideas.map(v => `<div class="ar">💡 ${esc(v)}</div>`).join('')}
+    </div>`).join('') || '<div class="empty"><b>No gaps yet</b>Shows up once there are winning finds.</div>';
 }
 
 // ---------- events ----------
 document.addEventListener('click', e => {
   const t = e.target;
+  if (t.closest('[data-wclose]') || t.id === 'watch') return closeWatch();
   const tab = t.closest('[data-v]'); if (tab) { view = tab.dataset.v; return render(); }
+  const wa = t.closest('[data-watch]'); if (wa) { e.preventDefault(); e.stopPropagation(); return openWatch(wa.dataset.watch); }
+  const cl = t.closest('[data-clone]'); if (cl) { e.preventDefault(); e.stopPropagation(); return sendToCloner(cl.dataset.clone); }
+  const fl = t.closest('[data-flag]'); if (fl) { e.preventDefault(); e.stopPropagation(); return openFlag(fl.dataset.flag); }
+  const fb = t.closest('[data-fb]'); if (fb) { e.preventDefault(); return saveFlag(fb.dataset.id, fb.dataset.fb); }
+  const nt = t.closest('[data-note]'); if (nt) { e.preventDefault(); return saveNote(nt.dataset.note); }
+  const so = t.closest('[data-sort]'); if (so) { $('#fSort').value = so.dataset.sort; view = 'all'; render(); return; }
   const st = t.closest('[data-star]'); if (st) { e.stopPropagation(); return toggleSave(st.dataset.star); }
   const sl = t.closest('[data-slot]'); if (sl) { e.preventDefault(); return openSlot(sl.dataset.slot); }
   const op = t.closest('[data-open]'); if (op) { e.preventDefault(); return openDetails(op.dataset.open); }
@@ -661,13 +1092,17 @@ document.addEventListener('click', e => {
   if (t.closest('[data-close]') || t.id === 'scrim') return closeDrawer();
   const c = t.closest('.card'); if (c) openDetails(c.dataset.id);
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeWatch(); closeDrawer(); } });
+$('#fGroup').addEventListener('input', render);
 ['q', 'fNiche', 'fSort'].forEach(id => $('#' + id).addEventListener('input', render));
+['fq', 'fsort'].forEach(id => $('#' + id).addEventListener('input', renderFavs));
+$('#aq').addEventListener('input', () => { clearTimeout(archTimer); archTimer = setTimeout(loadArchive, 300); });
+$('#aniche').addEventListener('input', loadArchive);
 
 showPage();
-load();
+migrateStars().then(load);
 setInterval(load, 60000);
-setInterval(() => { topBar(); renderHome(); renderHunts(); }, 30000);
+setInterval(() => { topBar(); renderHome(); renderHunts(); renderInsights(); }, 30000);
 </script>
 </body>
 </html>

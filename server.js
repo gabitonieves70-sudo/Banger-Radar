@@ -20,8 +20,9 @@ const SCHEDULE = {
   weekend: ['09:00', '13:00', '16:00', '19:00', '23:00']
 };
 
-const LABELS = ['super', 'banger', 'rising', 'cooled'];
-const RANK = { cooled: 0, rising: 1, banger: 2, super: 3 };
+const LABELS = ['super', 'banger', 'potential', 'rising', 'cooled'];
+// potential = a product nobody else is running yet (only 1-2 videos of it on Instagram) with good likes and comments
+const RANK = { cooled: 0, rising: 1, potential: 2, banger: 3, super: 4 };
 const BURNERS = ['burner 1', 'burner 2', 'burner 3'];
 const HOUR = 36e5, DAY = 24 * HOUR;
 const ARCHIVE_DAYS = 7;   // finds move to the Archive after 7 days on the site (favorites never do)
@@ -80,6 +81,9 @@ function upsert(raw, now) {
     productType: str(raw.productType, 60).toLowerCase() || old?.productType || '',  // e.g. "projector", "costume"
     intent: raw.intent != null && raw.intent !== '' ? Math.min(100, num(raw.intent)) : (old?.intent ?? null),  // % of comments asking to buy
     intentNote: str(raw.intentNote, 200) || old?.intentNote || '',
+    // How many videos of this product the bot could find on Instagram (1 = this is the only one). Shows as "🆕 only 1 video".
+    videosSeen: raw.videosSeen != null && raw.videosSeen !== '' ? Math.min(999, num(raw.videosSeen)) : (old?.videosSeen ?? null),
+    uniqueNote: str(raw.uniqueNote, 200) || old?.uniqueNote || '',
     burner: old?.burner || burner,
     lastBurner: burner || old?.lastBurner || '',
     foundAt: old?.foundAt || new Date(now).toISOString(),
@@ -170,6 +174,7 @@ const isArchived = (f, now) => !f.fav && now - new Date(f.foundAt).getTime() > A
 function withLiveLabel(f, now) {
   const posted = new Date(f.postedAt || f.foundAt).getTime();
   if (f.label === 'rising' && now - new Date(f.updatedAt).getTime() > DAY && now - posted > DAY) return { ...f, label: 'cooled', autoCooled: true };
+  if (f.label === 'potential' && now - new Date(f.updatedAt).getTime() > DAY && now - posted > 3 * DAY) return { ...f, label: 'cooled', autoCooled: true };
   return f;
 }
 
@@ -252,7 +257,7 @@ const server = http.createServer(async (req, res) => {
         startedAt: iso(b.startedAt) || new Date().toISOString(),
         endedAt: iso(b.endedAt),
         looked: num(b.looked ?? b.checked), products: num(b.products), notProducts: num(b.notProducts), skipped: num(b.skipped),
-        liked: num(b.liked), supers: num(b.supers), bangers: num(b.bangers), rising: num(b.rising), upgraded: num(b.upgraded), switches: num(b.switches),
+        liked: num(b.liked), supers: num(b.supers), bangers: num(b.bangers), potential: num(b.potential), rising: num(b.rising), upgraded: num(b.upgraded), switches: num(b.switches),
         burners: list(b.burners, 6),
         notes: str(b.notes, 600),
         // optional extra detail (shown on the Hunts page when sent)

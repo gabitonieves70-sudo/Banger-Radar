@@ -44,6 +44,7 @@ Banger Radar runs on Railway. It does NOT use Apify or any scraper. You are the 
 - 🔥 **BANGER:** under **3 days** old, roughly 5K+ likes and ~400+ comments.
 - 💎 **SUPER BANGER:** under **4 days** old, about 500K+ likes and 10K–50K+ comments.
 - Over the age limit for its numbers → skip. 4 days or older → always skip.
+- 💡 **POTENTIAL:** a brand-new product (only 1–2 videos of it on Instagram) with good likes and comments: under 3 days, ~1K+ likes and ~100+ comments (under 12h: ~300 likes / ~50 comments). Check by searching the product name and the comment keyword on Instagram. Send `videosSeen` (and `uniqueNote`) on every find.
 - 🧊 **COOLED:** a rising video that turned 24h without reaching banger numbers.
 
 Every find must be a real dropshipping product video (has a "Comment [word]" call to action), not an ad, US-targeted.
@@ -62,7 +63,7 @@ The easiest way: open https://banger-radar-production.up.railway.app in a Chrome
 fetch('/api/finds', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-hunt-key': 'HUNT_KEY_HERE' },
   body: JSON.stringify({ finds: [{
     url: 'https://www.instagram.com/reel/XXXX/',   // required
-    label: 'banger',                               // super | banger | rising | cooled
+    label: 'banger',                               // super | banger | potential | rising | cooled
     score: 87,                                     // banger % 0-100
     product: 'Light-up dog raincoat',
     thumb: 'https://scontent...',                 // product picture link (optional)

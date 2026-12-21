@@ -179,7 +179,7 @@ async function reelInfo(f, debug) {
         if (v) { out = { state: 'ok', url: v, at: Date.now() }; BEST = kind + ua; if (!debug) break; }
         if (gone) goneVotes++;
       } catch (e) { if (debug) log.push({ kind, ua, error: e.message }); }
-      if (!debug && tries >= 5 && out.state !== 'ok') break;
+      if (!debug && tries >= 3 && out.state !== 'ok') break;
     }
     if (out.state !== 'ok' && goneVotes >= 2) out = { state: 'removed', url: '', at: Date.now() };
   }
@@ -210,9 +210,11 @@ async function streamVideo(req, res, f) {
 }
 // Every 3 hours, check which recent finds were taken down (slowly, one every 4 seconds).
 async function checkRemoved() {
+  // Gentle: only the 60 newest finds, one every 15 seconds, so Instagram doesn't start limiting the site.
   const now = Date.now();
-  const list = Object.values(store.db.finds).filter(f => f.fav || now - new Date(f.foundAt).getTime() < ARCHIVE_DAYS * DAY).slice(0, 400);
-  for (const f of list) { VCACHE.delete(f.id); await reelInfo(f); await new Promise(r => setTimeout(r, 4000)); }
+  const list = Object.values(store.db.finds).filter(f => !f.removed && (f.fav || now - new Date(f.foundAt).getTime() < ARCHIVE_DAYS * DAY))
+    .sort((a, b) => new Date(b.foundAt) - new Date(a.foundAt)).slice(0, 60);
+  for (const f of list) { if (VCACHE.get(f.id)?.state !== 'ok') { VCACHE.delete(f.id); await reelInfo(f); } await new Promise(r => setTimeout(r, 15000)); }
 }
 
 const thumbQueue = [];
@@ -252,7 +254,7 @@ function backfillThumbs() {
 setTimeout(backfillThumbs, 15000);
 setInterval(backfillThumbs, 6 * HOUR).unref();
 setTimeout(checkRemoved, 90000);
-setInterval(checkRemoved, 3 * HOUR).unref();
+setInterval(checkRemoved, 6 * HOUR).unref();
 
 // ---------- archive ----------
 const isArchived = (f, now) => !f.fav && now - new Date(f.foundAt).getTime() > ARCHIVE_DAYS * DAY;

@@ -406,6 +406,59 @@ footer{padding:10px 0 34px}
 @media(max-width:560px){.shead h2 small{display:none}.thumb{aspect-ratio:16/11}.grid{gap:12px}}
 .legend2{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;font-size:12px;color:var(--faint);padding:0 16px 30px}
 .legend2 b{color:var(--dim);font-weight:650}
+
+/* ===================== v6: in-site player + Feed ===================== */
+.vp{position:relative;background:#000;overflow:hidden}
+.vp video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
+.vp iframe{width:100%;height:100%;border:0;display:block;background:#000}
+.vp .vmsg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#dfe2ea;background:radial-gradient(circle at 50% 40%,rgba(139,92,246,.18),rgba(0,0,0,.92));z-index:3}
+.vp .vmsg b{display:block;font-size:17px;margin-bottom:6px}.vp .vmsg span{font-size:13px;color:var(--dim)}
+.vp .vmsg .big{font-size:42px;margin-bottom:8px}
+.vp .vspin{position:absolute;left:50%;top:50%;width:38px;height:38px;margin:-19px;border-radius:50%;border:3px solid rgba(255,255,255,.2);border-top-color:#fff;animation:spin 0.8s linear infinite;z-index:2;pointer-events:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.vp .vplay{position:absolute;left:50%;top:50%;width:74px;height:74px;margin:-37px;border-radius:50%;background:rgba(0,0,0,.45);display:grid;place-items:center;font-size:30px;color:#fff;opacity:0;transition:opacity .2s;pointer-events:none;z-index:2}
+.vp.paused .vplay{opacity:1}
+.vp .vbar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.18);z-index:4}
+.vp .vbar i{display:block;height:100%;width:0;background:#fff}
+.modal .box{width:min(440px,100%)}
+.modal .vp{height:min(74vh,720px)}
+.sndbtn{position:absolute;top:12px;right:12px;z-index:6;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:999px;padding:6px 11px;font-size:12px;font-weight:700}
+/* feed */
+#pg-feed{padding-bottom:0}
+.fbar{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;padding:12px 0 10px}
+.fbar .chips2{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.fbar .ch{white-space:nowrap;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--s1);font-size:12.5px;font-weight:650;color:var(--dim)}
+.fbar .ch.on{background:var(--text);color:#0a0b10;border-color:var(--text)}
+.fbar select{width:auto;padding:7px 10px;font-size:12.5px;border-radius:999px}
+.phone{position:relative;margin:0 auto;width:min(420px,100%);height:calc(100dvh - 190px);min-height:480px;border-radius:28px;overflow:hidden;background:#000;border:1px solid var(--line2);box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 6px #0b0c11,0 0 0 7px var(--line2)}
+@media(max-width:760px){.phone{height:calc(100dvh - 205px);border-radius:18px;box-shadow:none}}
+.reels{height:100%;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain}
+.reels::-webkit-scrollbar{display:none}
+.reel{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;background:#000}
+.reel .vp{position:absolute;inset:0}
+.reel .vp video{object-fit:cover}
+.reel .shade{position:absolute;left:0;right:0;bottom:0;height:45%;background:linear-gradient(transparent,rgba(0,0,0,.82));pointer-events:none;z-index:3}
+.reel .rtop{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:8px;padding:12px 12px;background:linear-gradient(rgba(0,0,0,.55),transparent)}
+.reel .rtop .brandm{font-weight:800;font-size:15px;letter-spacing:-.3px}
+.reel .rtop .pos{margin-left:auto;font-size:12px;color:#d6d9e2;font-weight:600;margin-right:92px}
+.reel .rail{position:absolute;right:8px;bottom:86px;z-index:6;display:flex;flex-direction:column;gap:14px;align-items:center}
+.reel .rail button,.reel .rail a{display:flex;flex-direction:column;align-items:center;gap:3px;color:#fff;font-size:11px;font-weight:700;text-shadow:0 1px 3px rgba(0,0,0,.6);background:none;border:0}
+.reel .rail i{font-style:normal;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:rgba(0,0,0,.35);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.12)}
+.reel .rail .on i{background:rgba(255,200,87,.25);border-color:rgba(255,200,87,.6)}
+.reel .rinfo{position:absolute;left:12px;right:70px;bottom:16px;z-index:6;display:grid;gap:6px}
+.reel .rinfo .lb{justify-self:start;font-size:10.5px;font-weight:800;padding:4px 8px;border-radius:7px;letter-spacing:.4px}
+.reel .rinfo h3{font-size:17px;font-weight:750;line-height:1.2;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.reel .rinfo .meta{font-size:12.5px;color:#e3e5ec}
+.reel .rinfo .st{display:flex;flex-wrap:wrap;gap:5px}
+.reel .rinfo .st span{font-size:11px;font-weight:700;padding:3px 8px;border-radius:7px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.14);color:#f1f2f6}
+.reel .rinfo .cap{font-size:12.5px;color:#d0d3dc;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.feedhint{text-align:center;color:var(--faint);font-size:12px;padding:10px 0 18px}
+.fempty{height:100%;display:grid;place-items:center;text-align:center;color:var(--dim);padding:30px}
+.drawer,.scrim{z-index:90}
+.card .thumb .tplay{position:absolute;inset:0;display:grid;place-items:center;z-index:1;opacity:0;transition:opacity .15s}
+.card .thumb:hover .tplay{opacity:1}
+.card .thumb .tplay b{width:56px;height:56px;border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center;font-size:22px;border:1px solid rgba(255,255,255,.2)}
+.sg.gone{color:#ffb0bd;border-color:rgba(255,84,112,.45)}
 </style>
 </head>
 <body>
@@ -491,6 +544,16 @@ footer{padding:10px 0 34px}
     <div style="height:40px"></div>
   </section>
 
+  <!-- FEED -->
+  <section class="page" id="pg-feed">
+    <div class="fbar">
+      <div class="chips2" id="fChips"></div>
+      <select id="fdSort"><option value="best">⭐ Best first</option><option value="new">🆕 Newest found</option><option value="posted">🕒 Newest posted</option><option value="likes">❤️ Most likes</option><option value="heat">⚡ Heating up</option></select>
+    </div>
+    <div class="phone"><div class="reels" id="reels"></div></div>
+    <div class="feedhint">Scroll, swipe or use ↑ ↓ to move · tap the video to pause · M = sound on/off</div>
+  </section>
+
   <!-- INSIGHTS -->
   <section class="page" id="pg-insights">
     <div class="ptitle"><h1>📊 Insights</h1><p>The last 7 days: what the bot found, which niches and hooks are hot, and how each burner is doing.</p></div>
@@ -536,7 +599,7 @@ footer{padding:10px 0 34px}
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer"></aside>
 <div class="toast" id="toast"></div>
-<div class="modal" id="watch"><div class="box"><div class="mh"><b style="flex:1" id="wTitle">Watch</b><button class="x" data-wclose>✕</button></div><iframe id="wFrame" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe><div class="mf" id="wFoot"></div></div></div>
+<div class="modal" id="watch"><div class="box"><div class="mh"><b style="flex:1" id="wTitle">Watch</b><button class="x" data-wclose>✕</button></div><div id="wPlayer"></div><div class="mf" id="wFoot"></div></div></div>
 
 <script>
 const $ = s => document.querySelector(s);
@@ -556,7 +619,7 @@ const MIN = 6e4;
 let D = { finds: [], hunts: [], schedule: null, server: {} };
 let view = 'all', SL = [], ARCH = { finds: [], total: 0 };
 const CUR = () => D.finds.filter(f => !f.archived);   // finds still on the main pages (under 7 days on the site)
-const PAGES = [['home','Home'],['finds','Finds'],['favs','Saved'],['insights','Insights'],['plan','Plan'],['hunts','Hunts'],['archive','Archive']];
+const PAGES = [['home','Home'],['feed','📱 Feed'],['finds','Finds'],['favs','Saved'],['insights','Insights'],['plan','Plan'],['hunts','Hunts'],['archive','Archive']];
 const NAVP = PAGES.filter(p => p[0] !== 'archive');
 const page = () => { const h = location.hash.slice(1); return PAGES.some(p => p[0] === h) ? h : 'home'; };
 function showPage() {
@@ -568,6 +631,8 @@ function showPage() {
   window.scrollTo(0, 0);
   if (cur === 'archive' && D.schedule) loadArchive();
   if (cur === 'favs' && D.schedule) renderFavs();
+  closeDrawer();
+  if (cur === 'feed') { if (D.schedule) renderFeed(); } else feedStop();
 }
 window.addEventListener('hashchange', showPage);
 
@@ -711,6 +776,7 @@ async function load() {
   const cur = $('#fNiche').value;
   $('#fNiche').innerHTML = '<option value="all">All niches</option>' + niches.map(n => `<option ${n===cur?'selected':''}>${esc(n)}</option>`).join('');
   buildGroups(); topBar(); render(); renderHome(); renderHunts(); renderFavs(); renderInsights(); renderPlan();
+  if (page() === 'feed' && !FEED.obs) renderFeed();
   if (page() === 'archive' && !ARCH.loaded) { ARCH.loaded = true; loadArchive(); }
 }
 
@@ -788,7 +854,8 @@ function card(f, s, inArchive) {
     f.intent != null ? `<span class="sg ${f.intent >= 60 ? 'buy' : ''}">🛒 ${f.intent}% want it</span>` : '',
     np > 1 ? `<span class="sg grp">🧩 ${np} pages</span>` : '',
     f.feedback ? `<span class="sg bad">⚑ ${esc((FLAGTXT[f.feedback.type] || 'Wrong label').replace(/^\S+\s/, ''))}</span>` : '',
-    f.notes ? '<span class="sg note">📝 Note</span>' : ''
+    f.notes ? '<span class="sg note">📝 Note</span>' : '',
+    f.removed ? '<span class="sg gone">🚫 Taken down</span>' : ''
   ].filter(Boolean).slice(0, 4).join('');
   const thumb = `<div class="ph">${emojiFor(f.niche)}</div>` + (f.thumb ? `<img src="${esc(f.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : '');
   const rate = g.pts.length > 1 && g.lph > 0 ? g.lph : s.lph0;
@@ -798,6 +865,7 @@ function card(f, s, inArchive) {
       <span class="badge b-label ${f.label}">${LABEL[f.label]?.[0] || ''}</span>
       <span class="badge b-score" title="Banger score">${f.score}%</span>
       <span class="badge b-age">🕒 ${ago(s.hours)}</span>
+      <div class="tplay" data-watch="${esc(f.id)}"><b>${f.removed ? '🚫' : '▶'}</b></div>
     </div>
     <div class="cbody">
       <div><div class="ctitle">${esc(f.product)}</div>
@@ -993,6 +1061,7 @@ async function toggleSave(id) {
   if (fav && !D.finds.some(x => x.id === id)) D.finds.push({ ...f, fav, favAt: new Date().toISOString(), archived: true });
   if (!fav) D.finds = D.finds.filter(x => !(x.id === id && x.archived));
   render(); renderHome(); renderFavs(); if (page() === 'archive') renderArchive();
+  document.querySelectorAll(`#reels [data-star="${id}"]`).forEach(b => { b.classList.toggle('on', fav); b.innerHTML = `<i>${fav ? '★' : '☆'}</i>${fav ? 'Saved' : 'Save'}`; });
   if ($('#drawer').classList.contains('on') && $('#drawer [data-star]')) openDetails(id);
   if (!DEMO) { try { await fetch('/api/fav', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, fav }) }); } catch { toast('Couldn’t save the favorite. Check your connection.'); } }
 }
@@ -1031,16 +1100,126 @@ function renderArchive() {
 }
 
 // ---------- watch / cloner / wrong label / notes ----------
+// ---------- in-site player ----------
+// Plays the reel's own video file from the site (/api/video/<id>). If Instagram won't give the file,
+// it falls back to Instagram's player inside the page; if the reel was deleted, it says so.
+let SOUND = true;
+function playerHTML(f, opts = {}) {
+  return `<div class="vp ${opts.cls || ''}" data-vp="${esc(f.id)}">
+    ${f.removed ? goneMsg(f) : `<video playsinline loop preload="none" ${f.thumb ? `poster="${esc(f.thumb)}"` : ''}></video><div class="vspin" hidden></div><div class="vplay">▶</div><div class="vbar"><i></i></div>`}
+  </div>`;
+}
+const goneMsg = f => `<div class="vmsg"><div><div class="big">🚫</div><b>This video was taken down</b><span>Instagram says this reel isn’t available anymore${f.removedAt ? ` (noticed ${ago(hrsSince(f.removedAt))})` : ''}. The details are still saved.</span></div></div>`;
+function vpLoad(vp, autoplay) {
+  const v = vp.querySelector('video'); if (!v) return;
+  const id = vp.dataset.vp, f = findById(id);
+  if (!v.dataset.src) {
+    v.dataset.src = '1';
+    if (DEMO) { vpFallback(vp, f, true); return; }
+    v.src = '/api/video/' + encodeURIComponent(id);
+    v.addEventListener('waiting', () => vp.querySelector('.vspin').hidden = false);
+    v.addEventListener('playing', () => { vp.querySelector('.vspin').hidden = true; vp.classList.remove('paused'); });
+    v.addEventListener('pause', () => vp.classList.add('paused'));
+    v.addEventListener('timeupdate', () => { const i = vp.querySelector('.vbar i'); if (i && v.duration) i.style.width = (v.currentTime / v.duration * 100) + '%'; });
+    v.addEventListener('error', async () => {
+      vp.querySelector('.vspin').hidden = true;
+      try { const r = await fetch('/api/video/' + encodeURIComponent(id) + '?status=1').then(r => r.json()); if (r.removed || r.state === 'removed') { if (f) { f.removed = true; f.removedAt = new Date().toISOString(); } vp.innerHTML = goneMsg(f || {}); return; } } catch {}
+      vpFallback(vp, f);
+    });
+  }
+  if (autoplay) vpPlay(vp);
+}
+function vpPlay(vp) {
+  const v = vp.querySelector('video'); if (!v || !v.src) return;
+  v.muted = !SOUND;
+  const pr = v.play(); if (pr) pr.catch(() => { if (!v.muted) { v.muted = true; SOUND = false; soundUI(); v.play().catch(() => vp.classList.add('paused')); } });
+}
+function vpPause(vp) { const v = vp && vp.querySelector('video'); if (v) v.pause(); }
+function vpToggle(vp) { const v = vp.querySelector('video'); if (!v) return; if (v.paused) vpPlay(vp); else v.pause(); }
+function vpFallback(vp, f, demo) {
+  const code = f && igCode(f.url);
+  if (demo) { vp.innerHTML = `<div class="vmsg" style="background:${f && f.thumb ? `center/cover url('${esc(f.thumb)}')` : ''}"><div style="background:rgba(0,0,0,.6);padding:16px 18px;border-radius:14px"><div class="big">▶️</div><b>Preview mode</b><span>On the real site, the video plays right here with sound.</span></div></div>`; return; }
+  vp.innerHTML = code ? `<iframe src="https://www.instagram.com/reel/${code}/embed" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>`
+    : `<div class="vmsg"><div><div class="big">🎬</div><b>Can’t play this one here</b><span>Use Watch on Instagram.</span></div></div>`;
+}
+function soundUI() { document.querySelectorAll('[data-snd]').forEach(b => b.textContent = SOUND ? '🔊 Sound on' : '🔇 Tap for sound'); }
+function setSound(on) {
+  SOUND = on; soundUI();
+  document.querySelectorAll('.vp video').forEach(v => { v.muted = !SOUND; });
+}
+
+// ---------- 📱 Feed ----------
+const FCHIPS = [['top', '🔥 Best', f => f.label === 'super' || f.label === 'banger' || f.label === 'potential'], ['all', 'All', f => f.label !== 'cooled'], ['super', '💎 Super', f => f.label === 'super'], ['banger', '🔥 Bangers', f => f.label === 'banger'], ['potential', '💡 Potential', f => f.label === 'potential'], ['rising', '📈 Rising', f => f.label === 'rising'], ['favs', '⭐ Saved', f => f.fav], ['cooled', '🧊 Cooled', f => f.label === 'cooled']];
+let FEED = { chip: ls.get('br_fchip', 'top'), list: [], obs: null, cur: -1 };
+function feedList() {
+  const fn = (FCHIPS.find(c => c[0] === FEED.chip) || FCHIPS[0])[2], sort = $('#fdSort').value;
+  const pool = D.finds.filter(f => (!f.archived || f.fav)).filter(fn);
+  const by = { best: (a, b) => (!!a.removed - !!b.removed) || (b.score - a.score) || (b.likes - a.likes), new: (a, b) => new Date(b.foundAt) - new Date(a.foundAt), posted: (a, b) => new Date(b.postedAt || b.foundAt) - new Date(a.postedAt || a.foundAt), likes: (a, b) => b.likes - a.likes, heat: (a, b) => growth(b).lph - growth(a).lph }[sort];
+  return pool.sort(by);
+}
+function renderFeed(keep) {
+  $('#fChips').innerHTML = FCHIPS.map(([k, t, fn]) => `<button class="ch ${FEED.chip === k ? 'on' : ''}" data-fchip="${k}">${t} ${D.finds.filter(f => (!f.archived || f.fav)).filter(fn).length}</button>`).join('');
+  const keepId = keep && FEED.list[FEED.cur]?.id;
+  FEED.list = feedList();
+  feedStop();
+  const R = $('#reels');
+  if (!FEED.list.length) { R.innerHTML = `<div class="fempty"><div><div style="font-size:40px">📭</div><b>Nothing here yet</b><br>Pick another filter above.</div></div>`; return; }
+  R.innerHTML = FEED.list.map((f, i) => reelHTML(f, i)).join('');
+  R.scrollTop = 0; FEED.cur = -1;
+  FEED.obs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && e.intersectionRatio > 0.6) feedActivate(+e.target.dataset.i); }), { root: R, threshold: [0.6] });
+  R.querySelectorAll('.reel').forEach(el => FEED.obs.observe(el));
+  if (keepId) { const i = FEED.list.findIndex(f => f.id === keepId); if (i > 0) R.scrollTop = i * R.clientHeight; }
+}
+function reelHTML(f, i) {
+  const [lab, color] = LABEL[f.label] || LABEL.rising, g = growth(f);
+  const posted = f.postedAt ? new Date(f.postedAt).toLocaleDateString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric' }) + ' · ' + ago(hrsSince(f.postedAt)) : ago(stats(f).hours);
+  return `<div class="reel" data-i="${i}" data-id="${esc(f.id)}">
+    ${playerHTML(f)}
+    <div class="shade"></div>
+    <div class="rtop"><span class="brandm">Banger <span class="grad">Radar</span></span><span class="pos">${i + 1} / ${FEED.list.length}</span></div>
+    <button class="sndbtn" data-snd>${SOUND ? '🔊 Sound on' : '🔇 Tap for sound'}</button>
+    <div class="rail">
+      <button data-star="${esc(f.id)}" class="${f.fav ? 'on' : ''}"><i>${f.fav ? '★' : '☆'}</i>${f.fav ? 'Saved' : 'Save'}</button>
+      <button data-open="${esc(f.id)}"><i>ℹ️</i>Details</button>
+      <button data-copy="${esc(f.url)}"><i>🔗</i>Copy</button>
+      <button data-clone="${esc(f.url)}"><i>✂️</i>Cloner</button>
+      <a href="${esc(f.url)}" target="_blank" rel="noopener"><i>📸</i>IG</a>
+    </div>
+    <div class="rinfo">
+      <span class="lb b-label ${f.label}" style="position:static">${lab} · ${f.score}%</span>
+      <h3>${esc(f.product)}</h3>
+      <div class="meta">${f.handle ? '@' + esc(f.handle) + ' · ' : ''}${f.niche ? emojiFor(f.niche) + ' ' + esc(f.niche) + ' · ' : ''}posted ${posted}</div>
+      <div class="st"><span>❤️ ${fmt(f.likes)}</span><span>💬 ${fmt(f.comments)}</span>${f.shares ? `<span>↗ ${fmt(f.shares)}</span>` : ''}<span>👁 ${f.views ? fmt(f.views) : 'views hidden'}</span>${f.intent != null ? `<span>🛒 ${f.intent}% want it</span>` : ''}${g.heat ? '<span>⚡ Heating up</span>' : ''}${f.removed ? '<span>🚫 Taken down</span>' : ''}</div>
+      ${f.hook ? `<div class="cap">“${esc(f.hook)}”</div>` : ''}
+    </div>
+  </div>`;
+}
+function feedActivate(i) {
+  if (i === FEED.cur) return;
+  FEED.cur = i;
+  const R = $('#reels'), els = R.querySelectorAll('.reel');
+  els.forEach((el, j) => {
+    const vp = el.querySelector('.vp');
+    if (Math.abs(j - i) > 2) { const v = vp.querySelector('video'); if (v && v.src) { v.pause(); v.removeAttribute('src'); v.load(); delete v.dataset.src; } return; }
+    if (j === i) vpLoad(vp, true);
+    else { vpPause(vp); if (Math.abs(j - i) === 1) { const v = vp.querySelector('video'); if (v && !v.dataset.src && !DEMO) { vpLoad(vp, false); v.preload = 'auto'; } } }
+  });
+}
+function feedStop() { if (FEED.obs) { FEED.obs.disconnect(); FEED.obs = null; } document.querySelectorAll('#reels video').forEach(v => v.pause()); }
+function feedStep(d) { const R = $('#reels'); const n = Math.max(0, Math.min(FEED.list.length - 1, (FEED.cur < 0 ? 0 : FEED.cur) + d)); R.scrollTo({ top: n * R.clientHeight, behavior: 'smooth' }); }
+
 function openWatch(id) {
   const f = findById(id); if (!f) return;
   const code = igCode(f.url);
   $('#wTitle').textContent = f.product || 'Video';
-  $('#wFrame').src = code ? `https://www.instagram.com/reel/${code}/embed` : 'about:blank';
+  feedStop();
+  $('#wPlayer').innerHTML = playerHTML(f) + '<button class="sndbtn" data-snd style="top:62px">' + (SOUND ? '🔊 Sound on' : '🔇 Tap for sound') + '</button>';
+  $('#wPlayer').style.position = 'relative';
+  const vp = $('#wPlayer .vp'); if (vp.querySelector('video')) vpLoad(vp, true);
   $('#wFoot').innerHTML = `<a class="btn ig" style="flex:1" href="${esc(f.url)}" target="_blank" rel="noopener">📸 Instagram</a><button class="btn cl" style="flex:1" data-clone="${esc(f.url)}">✂️ Cloner</button><button class="copy" data-copy="${esc(f.url)}">🔗</button>`;
-  if (!code) toast('This link can’t play here. Use Watch on Instagram.');
   $('#watch').classList.add('on');
 }
-function closeWatch() { $('#watch').classList.remove('on'); $('#wFrame').src = 'about:blank'; }
+function closeWatch() { $('#watch').classList.remove('on'); $('#wPlayer').innerHTML = ''; if (page() === 'feed' && FEED.list.length) { const i = FEED.cur; FEED.cur = -1; FEED.obs || renderFeed(true); if (i >= 0) feedActivate(i); } }
 async function sendToCloner(url) {
   try { await navigator.clipboard.writeText(url); } catch { const t = document.createElement('textarea'); t.value = url; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch {} t.remove(); }
   toast('🔗 Link copied. Paste it into Cloner (Ctrl+V)');
@@ -1206,6 +1385,9 @@ function renderPlan() {
 document.addEventListener('click', e => {
   const t = e.target;
   if (t.closest('[data-wclose]') || t.id === 'watch') return closeWatch();
+  const sb = t.closest('[data-snd]'); if (sb) { e.preventDefault(); setSound(!SOUND); if (SOUND) { const a = page() === 'feed' && !$('#watch').classList.contains('on') ? $('#reels').children[FEED.cur]?.querySelector('.vp') : $('#wPlayer .vp'); if (a) vpPlay(a); } return; }
+  const fc = t.closest('[data-fchip]'); if (fc) { FEED.chip = fc.dataset.fchip; ls.set('br_fchip', FEED.chip); renderFeed(); return; }
+  const vpEl = t.closest('.vp'); if (vpEl && vpEl.querySelector('video') && !t.closest('button,a')) { if (!SOUND) setSound(true); vpToggle(vpEl); return; }
   const tab = t.closest('[data-v]'); if (tab) { view = tab.dataset.v; return render(); }
   const wa = t.closest('[data-watch]'); if (wa) { e.preventDefault(); e.stopPropagation(); return openWatch(wa.dataset.watch); }
   const cl = t.closest('[data-clone]'); if (cl) { e.preventDefault(); e.stopPropagation(); return sendToCloner(cl.dataset.clone); }
@@ -1223,7 +1405,15 @@ document.addEventListener('click', e => {
   if (t.closest('[data-close]') || t.id === 'scrim') return closeDrawer();
   const c = t.closest('.card'); if (c) openDetails(c.dataset.id);
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeWatch(); closeDrawer(); } });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeWatch(); closeDrawer(); return; }
+  if (page() !== 'feed' || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) || $('#drawer').classList.contains('on') || $('#watch').classList.contains('on')) return;
+  if (e.key === 'ArrowDown' || e.key === 'j') { e.preventDefault(); feedStep(1); }
+  else if (e.key === 'ArrowUp' || e.key === 'k') { e.preventDefault(); feedStep(-1); }
+  else if (e.key === ' ') { e.preventDefault(); const el = $('#reels').children[FEED.cur]; if (el) vpToggle(el.querySelector('.vp')); }
+  else if (e.key === 'm' || e.key === 'M') setSound(!SOUND);
+});
+$('#fdSort').addEventListener('input', () => renderFeed());
 $('#fGroup').addEventListener('input', render);
 ['q', 'fNiche', 'fSort'].forEach(id => $('#' + id).addEventListener('input', render));
 ['fq', 'fsort'].forEach(id => $('#' + id).addEventListener('input', renderFavs));

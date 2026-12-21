@@ -88,6 +88,7 @@ function demoFinds(now) {
       updatedAt: new Date(now - i * 9e5).toISOString(), fav: !!r.fav,
       upgradedAt: r.up ? new Date(now - 2 * H).toISOString() : undefined,
       feedback: i === 6 ? { type: 'not-banger', note: 'Comments are mostly tags, not buyers', at: new Date(now - 3 * H).toISOString() } : undefined,
+      removed: i === 9 ? true : undefined, removedAt: i === 9 ? new Date(now - 5 * H).toISOString() : undefined,
       notes: i === 0 ? 'Ordered sample from supplier, $6.20 + $3 ship. Arrives Friday.' : i === 1 ? 'Test with dog-mom angle first' : '',
       history: hist
     };

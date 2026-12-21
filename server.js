@@ -138,35 +138,57 @@ const VCACHE = new Map();   // id -> { url, state: 'ok'|'removed'|'none', at }
 const UA_FB = 'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)';
 const UA_WEB = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131 Safari/537.36';
 const unesc = u => u.replace(/\\u0026/g, '&').replace(/\\\//g, '/').replace(/&amp;/g, '&');
-async function reelInfo(f) {
+// Different ways to ask Instagram for the reel's video file. Link-preview bots (Facebook, WhatsApp, Twitter…)
+// often get a direct .mp4 link; the embed page sometimes has it too.
+const UAS = {
+  fb: UA_FB, wa: 'WhatsApp/2.24.6.77 A', tw: 'Twitterbot/1.0', tg: 'TelegramBot (like TwitterBot)', gb: 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
+  ios: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1', web: UA_WEB
+};
+function findVideo(html) {
+  const pats = [
+    /<meta[^>]+property=["']og:video(?::secure_url|:url)?["'][^>]+content=["']([^"']+)["']/i,
+    /content=["']([^"']+)["'][^>]+property=["']og:video(?::secure_url|:url)?["']/i,
+    /<meta[^>]+name=["']twitter:player:stream["'][^>]+content=["']([^"']+)["']/i,
+    /"video_url"\s*:\s*"([^"]+)"/, /"contentUrl"\s*:\s*"([^"]+\.mp4[^"]*)"/, /"video_versions"\s*:\s*\[\s*\{[^\]]*?"url"\s*:\s*"([^"]+)"/,
+    /<video[^>]+src=["']([^"']+)["']/i
+  ];
+  for (const re of pats) { const m = html.match(re); if (m && /^https?:/.test(unesc(m[1]))) return unesc(m[1]); }
+  return '';
+}
+const ATTEMPTS = code => [
+  ['reel', 'fb', `https://www.instagram.com/reel/${code}/`], ['reel', 'wa', `https://www.instagram.com/reel/${code}/`],
+  ['embed', 'web', `https://www.instagram.com/reel/${code}/embed/captioned/`], ['embed', 'ios', `https://www.instagram.com/p/${code}/embed/`],
+  ['reel', 'tw', `https://www.instagram.com/reel/${code}/`], ['p', 'fb', `https://www.instagram.com/p/${code}/`],
+  ['reel', 'tg', `https://www.instagram.com/reel/${code}/`], ['reel', 'gb', `https://www.instagram.com/reel/${code}/`]
+];
+let BEST = null;   // the attempt that worked last time is tried first
+async function reelInfo(f, debug) {
   const hit = VCACHE.get(f.id);
-  if (hit && Date.now() - hit.at < (hit.state === 'ok' ? 25 : 10) * 60e3) return hit;
-  const code = shortcode(f.url);
-  let out = { state: 'none', url: '', at: Date.now() };
+  if (!debug && hit && Date.now() - hit.at < (hit.state === 'ok' ? 25 : 10) * 60e3) return hit;
+  const code = shortcode(f.url), log = [];
+  let out = { state: 'none', url: '', at: Date.now() }, goneVotes = 0, tries = 0;
   if (code) {
-    try {
-      const r = await fetch(`https://www.instagram.com/reel/${code}/`, { signal: AbortSignal.timeout(12000), headers: { 'User-Agent': UA_FB } });
-      const html = await r.text();
-      const m = html.match(/<meta[^>]+property=["']og:video(?::secure_url)?["'][^>]+content=["']([^"']+)["']/i) || html.match(/content=["']([^"']+)["'][^>]+property=["']og:video(?::secure_url)?["']/i);
-      if (m) out = { state: 'ok', url: unesc(m[1]), at: Date.now() };
-      else if (r.status === 404 || /Page Not Found|isn.t available|content isn.t available|link you followed may be broken/i.test(html) && !/og:image/i.test(html)) out = { state: 'removed', url: '', at: Date.now() };
-    } catch (e) { console.error('[video] page', f.id, e.message); }
-    if (out.state === 'none') {
+    let list = ATTEMPTS(code); if (BEST) list = [list.find(a => a[0] + a[1] === BEST), ...list.filter(a => a[0] + a[1] !== BEST)].filter(Boolean);
+    for (const [kind, ua, u] of list) {
+      tries++;
       try {
-        const r = await fetch(`https://www.instagram.com/reel/${code}/embed/captioned/`, { signal: AbortSignal.timeout(12000), headers: { 'User-Agent': UA_WEB } });
-        const html = await r.text();
-        const m = html.match(/"video_url"\s*:\s*"([^"]+)"/) || html.match(/<video[^>]+src=["']([^"']+)["']/i);
-        if (m) out = { state: 'ok', url: unesc(m[1]), at: Date.now() };
-        else if (r.status === 404 || /isn.t available|not available|removed/i.test(html) && !/EmbeddedMedia/i.test(html)) out = { state: 'removed', url: '', at: Date.now() };
-      } catch (e) { console.error('[video] embed', f.id, e.message); }
+        const r = await fetch(u, { signal: AbortSignal.timeout(10000), headers: { 'User-Agent': UAS[ua], 'Accept-Language': 'en-US,en;q=0.9', Accept: 'text/html,application/xhtml+xml' } });
+        const html = await r.text(), v = findVideo(html);
+        const gone = r.status === 404 || (/Page Not Found|isn.t available|link you followed may be broken|content isn.t available/i.test(html) && !/og:image|EmbeddedMedia/i.test(html));
+        if (debug) log.push({ kind, ua, status: r.status, len: html.length, video: !!v, ogImage: /og:image/i.test(html), login: /accounts\/login|loginForm/i.test(html), gone });
+        if (v) { out = { state: 'ok', url: v, at: Date.now() }; BEST = kind + ua; if (!debug) break; }
+        if (gone) goneVotes++;
+      } catch (e) { if (debug) log.push({ kind, ua, error: e.message }); }
+      if (!debug && tries >= 5 && out.state !== 'ok') break;
     }
+    if (out.state !== 'ok' && goneVotes >= 2) out = { state: 'removed', url: '', at: Date.now() };
   }
   VCACHE.set(f.id, out);
   const was = !!f.removed;
   if (out.state === 'removed') { f.removeHits = (f.removeHits || 0) + 1; if (f.removeHits >= 2 && !f.removed) { f.removed = true; f.removedAt = new Date().toISOString(); } }
   else if (out.state === 'ok') { f.removeHits = 0; if (f.removed) { delete f.removed; delete f.removedAt; } }
   if (was !== !!f.removed) store.save();
-  return out;
+  return debug ? { ...out, log } : out;
 }
 async function streamVideo(req, res, f) {
   const info = await reelInfo(f);
@@ -346,6 +368,7 @@ const server = http.createServer(async (req, res) => {
     if (vm && req.method === 'GET') {
       const f = store.db.finds[vm[1]];
       if (!f) return sendJson(res, { ok: false, message: 'Find not found.' }, 404);
+      if (url.searchParams.get('debug')) { const i = await reelInfo(f, true); return sendJson(res, { ok: true, state: i.state, hasUrl: !!i.url, log: i.log }); }
       if (url.searchParams.get('status')) { const i = await reelInfo(f); return sendJson(res, { ok: true, state: i.state, removed: !!f.removed }); }
       return streamVideo(req, res, f);
     }

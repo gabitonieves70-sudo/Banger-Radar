@@ -130,6 +130,69 @@ async function coverFromPage(url) {
   return m ? m[1].replace(/&amp;/g, '&') : '';
 }
 
+// ---------- in-site video playback ----------
+// The site asks Instagram for the reel's video file (the way link previews do) and streams it, so videos play
+// right on Banger Radar. Instagram's video links expire, so they're cached for 25 minutes only.
+// If Instagram says the reel is gone, the find is marked removed ("Video was taken down").
+const VCACHE = new Map();   // id -> { url, state: 'ok'|'removed'|'none', at }
+const UA_FB = 'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)';
+const UA_WEB = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131 Safari/537.36';
+const unesc = u => u.replace(/\\u0026/g, '&').replace(/\\\//g, '/').replace(/&amp;/g, '&');
+async function reelInfo(f) {
+  const hit = VCACHE.get(f.id);
+  if (hit && Date.now() - hit.at < (hit.state === 'ok' ? 25 : 10) * 60e3) return hit;
+  const code = shortcode(f.url);
+  let out = { state: 'none', url: '', at: Date.now() };
+  if (code) {
+    try {
+      const r = await fetch(`https://www.instagram.com/reel/${code}/`, { signal: AbortSignal.timeout(12000), headers: { 'User-Agent': UA_FB } });
+      const html = await r.text();
+      const m = html.match(/<meta[^>]+property=["']og:video(?::secure_url)?["'][^>]+content=["']([^"']+)["']/i) || html.match(/content=["']([^"']+)["'][^>]+property=["']og:video(?::secure_url)?["']/i);
+      if (m) out = { state: 'ok', url: unesc(m[1]), at: Date.now() };
+      else if (r.status === 404 || /Page Not Found|isn.t available|content isn.t available|link you followed may be broken/i.test(html) && !/og:image/i.test(html)) out = { state: 'removed', url: '', at: Date.now() };
+    } catch (e) { console.error('[video] page', f.id, e.message); }
+    if (out.state === 'none') {
+      try {
+        const r = await fetch(`https://www.instagram.com/reel/${code}/embed/captioned/`, { signal: AbortSignal.timeout(12000), headers: { 'User-Agent': UA_WEB } });
+        const html = await r.text();
+        const m = html.match(/"video_url"\s*:\s*"([^"]+)"/) || html.match(/<video[^>]+src=["']([^"']+)["']/i);
+        if (m) out = { state: 'ok', url: unesc(m[1]), at: Date.now() };
+        else if (r.status === 404 || /isn.t available|not available|removed/i.test(html) && !/EmbeddedMedia/i.test(html)) out = { state: 'removed', url: '', at: Date.now() };
+      } catch (e) { console.error('[video] embed', f.id, e.message); }
+    }
+  }
+  VCACHE.set(f.id, out);
+  const was = !!f.removed;
+  if (out.state === 'removed') { f.removeHits = (f.removeHits || 0) + 1; if (f.removeHits >= 2 && !f.removed) { f.removed = true; f.removedAt = new Date().toISOString(); } }
+  else if (out.state === 'ok') { f.removeHits = 0; if (f.removed) { delete f.removed; delete f.removedAt; } }
+  if (was !== !!f.removed) store.save();
+  return out;
+}
+async function streamVideo(req, res, f) {
+  const info = await reelInfo(f);
+  if (info.state === 'removed' && f.removed) return sendJson(res, { ok: false, removed: true }, 410);
+  if (info.state !== 'ok') return sendJson(res, { ok: false, removed: false, message: 'Instagram didn’t give a video file for this reel.' }, 404);
+  try {
+    const headers = { 'User-Agent': UA_WEB, Referer: 'https://www.instagram.com/' };
+    if (req.headers.range) headers.Range = req.headers.range;
+    const r = await fetch(info.url, { headers, signal: AbortSignal.timeout(30000) });
+    if (!r.ok && r.status !== 206) { VCACHE.delete(f.id); return sendJson(res, { ok: false, message: 'Video link expired, try again.' }, 502); }
+    const out = { 'Content-Type': r.headers.get('content-type') || 'video/mp4', 'Accept-Ranges': 'bytes', 'Cache-Control': 'private, max-age=600' };
+    for (const h of ['content-length', 'content-range']) if (r.headers.get(h)) out[h.replace(/(^|-)\w/g, c => c.toUpperCase())] = r.headers.get(h);
+    res.writeHead(r.status, out);
+    const reader = r.body.getReader();
+    req.on('close', () => reader.cancel().catch(() => {}));
+    for (;;) { const { done, value } = await reader.read(); if (done) break; if (!res.write(value)) await new Promise(ok => res.once('drain', ok)); }
+    res.end();
+  } catch (e) { if (!res.headersSent) sendJson(res, { ok: false, message: 'Couldn’t load the video.' }, 502); else res.end(); }
+}
+// Every 3 hours, check which recent finds were taken down (slowly, one every 4 seconds).
+async function checkRemoved() {
+  const now = Date.now();
+  const list = Object.values(store.db.finds).filter(f => f.fav || now - new Date(f.foundAt).getTime() < ARCHIVE_DAYS * DAY).slice(0, 400);
+  for (const f of list) { VCACHE.delete(f.id); await reelInfo(f); await new Promise(r => setTimeout(r, 4000)); }
+}
+
 const thumbQueue = [];
 let thumbBusy = false;
 function queueThumb(id) { if (!thumbQueue.includes(id)) thumbQueue.push(id); runThumbs(); }
@@ -166,6 +229,8 @@ function backfillThumbs() {
 }
 setTimeout(backfillThumbs, 15000);
 setInterval(backfillThumbs, 6 * HOUR).unref();
+setTimeout(checkRemoved, 90000);
+setInterval(checkRemoved, 3 * HOUR).unref();
 
 // ---------- archive ----------
 const isArchived = (f, now) => !f.fav && now - new Date(f.foundAt).getTime() > ARCHIVE_DAYS * DAY;
@@ -276,6 +341,15 @@ const server = http.createServer(async (req, res) => {
     }
 
     // Archive: finds older than 7 days on the site (not favorites). ?q= search, ?niche=, ?limit=
+    // In-site video: /api/video/<id> streams the reel; /api/video/<id>?status=1 just says if it plays or was removed.
+    const vm = url.pathname.match(/^\/api\/video\/([A-Za-z0-9_-]{1,80})$/);
+    if (vm && req.method === 'GET') {
+      const f = store.db.finds[vm[1]];
+      if (!f) return sendJson(res, { ok: false, message: 'Find not found.' }, 404);
+      if (url.searchParams.get('status')) { const i = await reelInfo(f); return sendJson(res, { ok: true, state: i.state, removed: !!f.removed }); }
+      return streamVideo(req, res, f);
+    }
+
     if (url.pathname === '/api/archive' && req.method === 'GET') {
       const now = Date.now(), q = str(url.searchParams.get('q'), 80).toLowerCase(), niche = str(url.searchParams.get('niche'), 60);
       const limit = Math.min(500, num(url.searchParams.get('limit')) || 120);

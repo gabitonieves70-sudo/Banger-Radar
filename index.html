@@ -430,8 +430,24 @@ footer{padding:10px 0 34px}
 .fbar .ch{white-space:nowrap;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--s1);font-size:12.5px;font-weight:650;color:var(--dim)}
 .fbar .ch.on{background:var(--text);color:#0a0b10;border-color:var(--text)}
 .fbar select{width:auto;padding:7px 10px;font-size:12.5px;border-radius:999px}
-.phone{position:relative;margin:0 auto;width:min(420px,100%);height:calc(100dvh - 190px);min-height:480px;border-radius:28px;overflow:hidden;background:#000;border:1px solid var(--line2);box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 6px #0b0c11,0 0 0 7px var(--line2)}
-@media(max-width:760px){.phone{height:calc(100dvh - 205px);border-radius:18px;box-shadow:none}}
+.phone{position:relative;margin:0 auto;width:min(500px,100%);height:calc(100dvh - 190px);min-height:480px;border-radius:28px;overflow:hidden;background:#000;border:1px solid var(--line2);box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 6px #0b0c11,0 0 0 7px var(--line2)}
+/* phone screens: the Feed takes over the whole screen, like the Instagram app */
+.fexit{display:none}
+@media(max-width:760px){
+  body.feedon{overflow:hidden}
+  body.feedon #pg-feed .phone{position:fixed;inset:0;width:100%;height:100dvh;min-height:0;border-radius:0;border:0;box-shadow:none;z-index:70}
+  body.feedon #pg-feed .fbar{position:fixed;top:0;left:0;right:0;z-index:75;padding:10px 10px 18px;flex-wrap:nowrap;justify-content:flex-start;background:linear-gradient(rgba(0,0,0,.75),transparent)}
+  body.feedon #pg-feed .fbar .ch{background:rgba(0,0,0,.45);border-color:rgba(255,255,255,.18);color:#e9eaf0}
+  body.feedon #pg-feed .fbar .ch.on{background:#fff;color:#0a0b10}
+  body.feedon #pg-feed .fbar select{max-width:118px;background:rgba(0,0,0,.45);border-color:rgba(255,255,255,.18);color:#fff;flex:none}
+  body.feedon .fexit{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.2);color:#fff;font-size:16px}
+  body.feedon .reel .rtop{top:54px}
+  body.feedon .sndbtn{top:62px}
+  body.feedon .feedhint,body.feedon .legend2{display:none}
+}
+/* if Instagram's card player has to be used, hide its header and white footer so the video fills the screen */
+.vp.ig{background:#000}
+.vp.ig iframe{position:absolute;left:0;width:100%;top:-60px;height:calc(100% + 60px + 260px)}
 .reels{height:100%;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain}
 .reels::-webkit-scrollbar{display:none}
 .reel{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;background:#000}
@@ -547,6 +563,7 @@ footer{padding:10px 0 34px}
   <!-- FEED -->
   <section class="page" id="pg-feed">
     <div class="fbar">
+      <a class="fexit" href="#home" title="Exit">✕</a>
       <div class="chips2" id="fChips"></div>
       <select id="fdSort"><option value="best">⭐ Best first</option><option value="new">🆕 Newest found</option><option value="posted">🕒 Newest posted</option><option value="likes">❤️ Most likes</option><option value="heat">⚡ Heating up</option></select>
     </div>
@@ -632,6 +649,7 @@ function showPage() {
   if (cur === 'archive' && D.schedule) loadArchive();
   if (cur === 'favs' && D.schedule) renderFavs();
   closeDrawer();
+  document.body.classList.toggle('feedon', cur === 'feed');
   if (cur === 'feed') { if (D.schedule) renderFeed(); } else feedStop();
 }
 window.addEventListener('hashchange', showPage);
@@ -1139,6 +1157,7 @@ function vpToggle(vp) { const v = vp.querySelector('video'); if (!v) return; if 
 function vpFallback(vp, f, demo) {
   const code = f && igCode(f.url);
   if (demo) { vp.innerHTML = `<div class="vmsg" style="background:${f && f.thumb ? `center/cover url('${esc(f.thumb)}')` : ''}"><div style="background:rgba(0,0,0,.6);padding:16px 18px;border-radius:14px"><div class="big">▶️</div><b>Preview mode</b><span>On the real site, the video plays right here with sound.</span></div></div>`; return; }
+  if (code) vp.classList.add('ig');
   vp.innerHTML = code ? `<iframe src="https://www.instagram.com/reel/${code}/embed" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>`
     : `<div class="vmsg"><div><div class="big">🎬</div><b>Can’t play this one here</b><span>Use Watch on Instagram.</span></div></div>`;
 }
